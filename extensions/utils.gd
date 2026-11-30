@@ -809,6 +809,12 @@ func foxlab_same_shop_item(a, b) -> bool:
 func foxlab_same_shop_tuple(a: Array, b: Array) -> bool:
 	return a[1] == b[1] and foxlab_same_shop_item(a[0], b[0])
 
+func foxlab_is_same_prev_item(a, b) -> bool:
+	if a == null or b == null:
+		return false
+	if a.my_id_hash in Keys.item_builder_turret_n_hash and b.my_id_hash in Keys.item_builder_turret_n_hash:
+		return true
+	return ItemService.is_same_item(a, b)
 
 func foxlab_multiply_stats(stats: Array, player_index: int, permanent: bool = true) -> void :
 	if stats.empty():
@@ -917,12 +923,12 @@ func foxlab_is_dlc_stat_active(stat_hash: int) -> bool:
 	if stat_hash == Keys.stat_curse_hash:
 		# TODO(jona): remove when compatible
 		if not ProgressData.has_method("is_curse_active"):
-			return true
+			return ProgressData.has_item_set("abyssal_terrors")
 		return ProgressData.is_curse_active()
 	if stat_hash == Keys.stat_evolution_hash:
 		# TODO(jona): remove when compatible
 		if not ProgressData.has_method("is_evolution_active"):
-			return true
+			return ProgressData.has_item_set("primal_dread")
 		return ProgressData.is_evolution_active()
 	return true
 

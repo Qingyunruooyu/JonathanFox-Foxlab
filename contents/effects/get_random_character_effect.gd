@@ -207,20 +207,15 @@ func cleanup(player_index: int) -> void:
 		assert (not weapon is Dictionary)
 		if weapon is WeaponData:
 			var player_weapons_raw: Array = RunData.get_player_weapons_ref(player_index)
-			var should_remove_weapon = false
-			if weapon in player_weapons_raw:
-				should_remove_weapon = true
-			else:
-				for exist_weapon in player_weapons_raw:
-					if ItemService.is_same_weapon(exist_weapon, weapon):
-						should_remove_weapon = true
-						break
-			if should_remove_weapon:
-				RunData.remove_weapon(weapon, player_index)
-				# Utils.foxlab_log("remove " + weapon.my_id + str(weapon))
-			else:
-				# Utils.foxlab_log("not remove missing " + weapon.my_id + str(weapon))
-				pass
+			var weapon_index = -1
+			for j in range(player_weapons_raw.size() - 1, -1, -1):
+				var exist_weapon = player_weapons_raw[j]
+				if exist_weapon == weapon or ItemService.is_same_weapon(exist_weapon, weapon):
+					weapon_index = j
+					break
+			if weapon_index != -1:
+				var removed_weapon = player_weapons_raw.pop_at(weapon_index)
+				RunData.after_weapon_removed(removed_weapon, player_index)
 			weapon_to_remove.append(i)
 	weapon_to_remove.invert()
 	for i in weapon_to_remove:
@@ -237,7 +232,7 @@ func cleanup(player_index: int) -> void:
 	for index in range(player_items_raw.size() - 1, -1, -1):
 		var item_data = player_items_raw[index]
 		for i in range(prev_items.size()):
-			if items_to_remove.has(i) or not ItemService.is_same_item(prev_items[i], item_data):
+			if items_to_remove.has(i) or not Utils.foxlab_is_same_prev_item(prev_items[i], item_data):
 				continue
 			items_to_remove[i] = item_data
 			items_to_remove_order.push_back(item_data)

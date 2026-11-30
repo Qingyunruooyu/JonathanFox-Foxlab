@@ -217,8 +217,8 @@ func _cache_effect_hashes(elements: Array, weapon_effect_hashes: Dictionary) -> 
 	var prev_items = []
 	for meta in foxlab_mask_meta:
 		for prev in meta.prevs:
-			# assert(prev is Resource)
-			prev_items.append(prev)
+			if prev is ItemData:
+				prev_items.append(prev)
 
 	var cache_items = []
 	for item_data in items:
@@ -226,9 +226,7 @@ func _cache_effect_hashes(elements: Array, weapon_effect_hashes: Dictionary) -> 
 		if item_data == null:
 			continue
 		for i in range(prev_items.size()):
-			if prev_items[i] == null:
-				continue
-			if not ItemService.is_same_item(prev_items[i], item_data):
+			if not Utils.foxlab_is_same_prev_item(prev_items[i], item_data):
 				continue
 			cache_items.append(item_data)
 			prev_items.remove(i)

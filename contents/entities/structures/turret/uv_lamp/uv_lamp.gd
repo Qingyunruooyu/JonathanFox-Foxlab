@@ -92,9 +92,12 @@ func _foxlab_on_player_in_zone_died(player, _args) -> void :
 func _foxlab_player_entered(player) -> void :
 	var player_index: int = player.player_index
 	var mark = RunData.get_foxlab_backpack_char_effects(player_index)
+	# TODO(jona): remove when compatibale, use add_item directly instead
 	RunData.foxlab_apply_effects_array(mark.effects, player_index)
 	RunData.get_player_items_ref(player_index).push_back(mark)
 	RunData.emit_signal("foxlab_item_added", mark, 1, player_index)
+	RunData.update_item_related_effects(player_index)
+	LinkedStats.reset_player(player_index)
 	player._set_color_modulation(foxlab_color_entity_modulation)
 	if foxlab_sound_enter_zone:
 		SoundService.play_sound2d_with_limit("foxlab_uv_lamp", foxlab_sound_enter_zone, 2, global_position, 0, 0.1)
@@ -117,6 +120,8 @@ func _foxlab_cleanup_player(player, mark, play_sound: bool) -> void :
 	RunData.foxlab_unapply_effects_array(mark.effects, player_index)
 	RunData.get_player_items_ref(player_index).erase(mark)
 	RunData.emit_signal("foxlab_item_added", mark, -1, player_index)
+	RunData.update_item_related_effects(player_index)
+	LinkedStats.reset_player(player_index)
 	player.remove_color_modulation(foxlab_color_entity_modulation)
 	if play_sound and foxlab_sound_exit_zone:
 		SoundService.play_sound2d_with_limit("foxlab_uv_lamp", foxlab_sound_exit_zone, 2, global_position, 0, 0.1)

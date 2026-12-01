@@ -129,6 +129,7 @@ func foxlab_process_player_projectile_effects(hitbox: Area2D):
 				_explode_args_unit.from_player_index = from_player_index
 				_explode_args_unit.is_healing = hitbox.is_healing
 				_explode_args_unit.damage_tracking_key_hash = hitbox.damage_tracking_key_hash
+				_explode_args_unit.from = _get_burning_source(from)
 
 				var explosion = WeaponService.explode(effect, _explode_args_unit)
 				if from != null and from is Weapon:

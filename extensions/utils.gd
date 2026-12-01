@@ -238,8 +238,6 @@ var foxlab_evil_mob_units = []
 var foxlab_pets_structures_pool_id_scene_map = {}
 var foxlab_object_effect_item = {}
 
-var foxlab_exploding_turret_tracking_keys = null
-
 #反序列化之后，物品回收相关，快速查找effect id对应的effect对象
 var foxlab_effect_id_dict = {}
 
@@ -914,6 +912,12 @@ func foxlab_convert_remainder(stats: Array, player_index:int):
 func foxlab_is_builder_turret(node) -> bool:
 	return node != null and node.get("projectiles_on_hit") != null
 
+func foxlab_resolve_explosion_source(from):
+	var source = from
+	if is_instance_valid(source) and source is PlayerExplosion:
+		source = source.source
+	return source if is_instance_valid(source) else null
+
 # 通缉令缓存依赖内容集/DLC状态，懒重建；item_sets_changed / dlc 变化时主动清空
 func foxlab_clear_wanted_caches() -> void :
 	foxlab_item_wanted.clear()
@@ -956,7 +960,6 @@ func reset_stat_keys() -> void :
 	Utils.foxlab_log("======end======")
 	foxlab_clear_wanted_caches()
 	foxlab_evil_mob_units.clear()
-	foxlab_exploding_turret_tracking_keys = null
 
 	foxlab_stats_in_container.clear()
 	foxlab_stats_invisible_in_container.clear()

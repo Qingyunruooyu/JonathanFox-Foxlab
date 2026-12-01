@@ -73,17 +73,14 @@ func foxlab_connect_signal_for_projectile(from: Node, projectile: Node):
 			projectile._hitbox.effects.append(effect)
 
 func foxlab_add_weapon_effects_for_explosion(explosion: Node):
-	var dst_hitbox = explosion._hitbox
-	if dst_hitbox.has_meta("foxlab_weapon_explosion"):
-		dst_hitbox.remove_meta("foxlab_weapon_explosion")
-	for connection in explosion.get_signal_connection_list("hit_something"):
-		if connection.target is Weapon:
-			var src_hitbox = connection.target._hitbox
-			dst_hitbox.set_meta("foxlab_weapon_explosion", true)
-			for effect in connection.target.effects:
-				if not effect is ExplodingEffect and not effect is ProjectilesOnHitEffect:
-					dst_hitbox.effects.append(effect)
-			dst_hitbox.set_knockback(src_hitbox.knockback_direction, src_hitbox.knockback_amount, src_hitbox.knockback_piercing)
+	var weapon = explosion.source
+	if is_instance_valid(weapon) and weapon is Weapon:
+		var dst_hitbox = explosion._hitbox
+		var src_hitbox = weapon._hitbox
+		for effect in weapon.effects:
+			if not effect is ExplodingEffect and not effect is ProjectilesOnHitEffect:
+				dst_hitbox.effects.append(effect)
+		dst_hitbox.set_knockback(src_hitbox.knockback_direction, src_hitbox.knockback_amount, src_hitbox.knockback_piercing)
 
 func foxlab_spawn_landmines_on_enemy_death_count(hitbox: Hitbox, was_burning: bool, player_index: int) -> int:
 	var landmines_on_death_effects = RunData.get_player_effect(Utils.foxlab_landmines_on_death_chance_hash, player_index)
@@ -98,7 +95,7 @@ func foxlab_spawn_landmines_on_enemy_death_count(hitbox: Hitbox, was_burning: bo
 		if not Utils.get_chance_success(chance):
 			continue
 		if (effect_stat == Keys.stat_elemental_damage_hash and was_burning) or \
-			(hitbox != null and (hitbox.from is Weapon or hitbox.has_meta("foxlab_weapon_explosion")) \
+			(hitbox != null and Utils.foxlab_resolve_explosion_source(hitbox.from) is Weapon \
 				and (effect_stat == Keys.stat_all_hash or find_scaling_stat(effect_stat, hitbox.scaling_stats) != null)):
 			landmine_count += 1
 	return landmine_count
@@ -241,13 +238,10 @@ func set_projectile_effects(base_effects: Array, player_index: int = - 1) -> Arr
 
 func explode(effect: ExplodingEffect, args: WeaponServiceExplodeArgs) -> Node:
 	var instance = .explode(effect, args)
-	# 原版在start_explosion里面，又覆盖掉了from，影响狂骨判断伤害来源是不是构筑物/宠物
-	if args.from != null:
-		instance.set_from(args.from)
 	var explosion_hitbox = instance._hitbox
 	explosion_hitbox.effects = [ ]
 	explosion_hitbox.set_knockback(Vector2.ZERO, 0.0, 0.0)
-	call_deferred("foxlab_add_weapon_effects_for_explosion", instance)
+	foxlab_add_weapon_effects_for_explosion(instance)
 	return instance
 
 func manage_special_spawn_projectile(

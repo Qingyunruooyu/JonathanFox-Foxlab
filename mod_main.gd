@@ -31,6 +31,7 @@ const EXTENSION_SCRIPTS = [
 	"sort_inventory_button.gd",
 	"item_description.gd",
 	"weapon_selection.gd",
+	"menu_item_sets.gd",
 	"tag_panel.gd",
 	"tags_container.gd",
 	"scapegoat.gd",

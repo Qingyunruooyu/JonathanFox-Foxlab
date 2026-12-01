@@ -5,10 +5,6 @@ const MOD_NAME = "JonathanFox-FoxLab"
 const MOD_PATH = "res://mods-unpacked/" + MOD_NAME + "/"
 const FOXLAB_EXTENSION_DIR = MOD_PATH + "extensions/"
 
-const FOXLAB_BASE_SHOP_SNAPSHOT_VERSION = "1.2.0.1"
-#脚本作用域持有覆盖脚本的引用，防止被回收导致覆盖失效
-var foxlab_base_shop_overwrite = null
-
 const EXTENSION_SCRIPTS = [
 	"utils.gd",
 	"item_service.gd",
@@ -31,7 +27,6 @@ const EXTENSION_SCRIPTS = [
 	"sort_inventory_button.gd",
 	"item_description.gd",
 	"weapon_selection.gd",
-	"menu_item_sets.gd",
 	"tag_panel.gd",
 	"tags_container.gd",
 	"scapegoat.gd",
@@ -67,22 +62,11 @@ var foxlab_current_settings: Dictionary
 func _init():
 	ModLoaderLog.info("Init", MOD_NAME)
 	foxlab_current_settings = DEFAULT_SETTINGS.duplicate()
-	_foxlab_overwrite_base_shop()
 	for script in EXTENSION_SCRIPTS:
 		ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + script)
 
-#1.2.0.1的base_shop.gd用":= RunData.get_next_wave()"做类型推导，装扩展阶段RunData等autoload尚未实例化，
-#解析器无法得知返回类型，基类解析失败会导致extensions/base_shop.gd装不上。vanilla自身能解析时不介入
-func _foxlab_overwrite_base_shop():
-	if CrashReporter.VERSION != FOXLAB_BASE_SHOP_SNAPSHOT_VERSION:
-		return
-	var vanilla_shop = load("res://ui/menus/shop/base_shop.gd")
-	if vanilla_shop != null and vanilla_shop.can_instance():
-		return
-	foxlab_base_shop_overwrite = load(MOD_PATH + "overwrites/ui/menus/shop/base_shop.gd")
-	foxlab_base_shop_overwrite.take_over_path("res://ui/menus/shop/base_shop.gd")
-
 func _ready():
+	ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + "menu_item_sets.gd")
 	call_deferred("_foxlab_init_configs")
 
 func is_transform_vanilla_only():

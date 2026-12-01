@@ -49,18 +49,14 @@ var foxlab_is_horde_wave = null
 # 主角（current_character）不登记；数组为登记时的静态快照；供ItemService生成道具时，合并到主角
 var foxlab_extra_char_restrictions = [{}, {}, {}, {}]
 
-# TODO(jona): remove when compatible
 func foxlab_add_item_triggering_stat_gain_effects(item_data: ItemParentData, player_index: int) -> void :
-	var triggers_before = get("_triggers_stat_gain_effects")
-	if triggers_before == null:
-		add_item(item_data, player_index)
-		return
+	var triggers_before: bool = _triggers_stat_gain_effects
 	if item_data is ItemData and not item_data is UpgradeData and not item_data is CharacterData and not item_data is ConsumableData:
-		set("_triggers_stat_gain_effects", true)
+		_triggers_stat_gain_effects = true
 	else:
-		set("_triggers_stat_gain_effects", false)
+		_triggers_stat_gain_effects = false
 	add_item(item_data, player_index)
-	set("_triggers_stat_gain_effects", triggers_before)
+	_triggers_stat_gain_effects = triggers_before
 
 func foxlab_remember_item(item: ItemParentData, player_index: int):
 	var previous_remembered:Array = get_player_effect(Utils.foxlab_previous_remembered_hash, player_index)
@@ -342,17 +338,6 @@ func foxlab_push_recovered_marker(player_index: int) -> void:
 	if not recently.has(lab_notes):
 		recently.push_back(lab_notes)
 
-func foxlab_apply_effects_array(effects: Array, player_index: int) -> void :
-	Utils.reset_stat_cache(player_index)
-	for effect in effects:
-		effect.apply(player_index)
-	_are_player_stats_dirty[player_index] = true
-	ChallengeService.check_stat_challenges(player_index)
-
-func foxlab_unapply_effects_array(effects: Array, player_index: int) -> void :
-	.unapply_effects_array(effects, player_index)
-	_are_player_stats_dirty[player_index] = true
-
 func get_foxlab_backpack_char_effects(player_index: int):
 	if not _foxlab_backpack_char_effects_dirty[player_index]:
 		return foxlab_backpack_char_effects[player_index]
@@ -401,9 +386,7 @@ func _foxlab_unregister_extra_char(character: CharacterData, player_index: int) 
 
 func _foxlab_register_extra_char_into(restrictions: Dictionary, character: CharacterData) -> void:
 	var in_endless: bool = current_wave >= nb_of_waves
-	# TODO(jona): remove when compatible
-	var banned_consumables = character.get("banned_consumables")
-	if character.wanted_tags.empty() and (banned_consumables == null or banned_consumables.empty()) and (in_endless or (character.banned_items.empty() and character.banned_item_groups.empty() and character.banned_upgrades.empty() and character.banned_meca_stats.empty())):
+	if character.wanted_tags.empty() and character.banned_consumables.empty() and (in_endless or (character.banned_items.empty() and character.banned_item_groups.empty() and character.banned_upgrades.empty() and character.banned_meca_stats.empty())):
 		return
 	var entry = restrictions.get(character.my_id_hash)
 	if entry == null:
@@ -414,7 +397,7 @@ func _foxlab_register_extra_char_into(restrictions: Dictionary, character: Chara
 			"banned_item_groups": [] if in_endless else character.banned_item_groups.duplicate(),
 			"banned_upgrades": [] if in_endless else character.banned_upgrades.duplicate(),
 			"banned_meca_stats": character.banned_meca_stats.duplicate(),
-			"banned_consumables": [] if banned_consumables == null else banned_consumables.duplicate(),
+			"banned_consumables": character.banned_consumables.duplicate(),
 		}
 		restrictions[character.my_id_hash] = entry
 	entry["count"] += 1

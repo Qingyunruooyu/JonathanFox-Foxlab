@@ -408,38 +408,14 @@ func foxlab_is_enemy_damage(args: TakeDamageArgs) -> bool:
 	return args.from == null
 
 ############ 函数扩展 #########
-#　修复官方bug
-func die(args= Utils.default_die_args) -> void :
-	var reset_to_default = false
-	if args == Utils.default_die_args:
-		_die_args_unit.knockback_vector = args.knockback_vector
-		_die_args_unit.cleaning_up = args.cleaning_up
-		_die_args_unit.enemy_killed_by_player = args.enemy_killed_by_player
-		_die_args_unit.killed_by_player_index = args.killed_by_player_index
-		_die_args_unit.killing_blow_dmg_value = args.killing_blow_dmg_value
-		_die_args_unit.is_burning = args.is_burning
+func die(args = Utils.default_die_args) -> void :
+	if args != Utils.default_die_args:
 		if not is_instance_valid(args.from):
 			if (_is_burning or args.is_burning) and not RunData.get_player_effect_bool(Utils.foxlab_burning_proof_hash, player_index):
-				_die_args_unit.from = ItemService.get_item_from_id(Keys.item_scared_sausage_hash)
-		elif args.from is Enemy:
-			_die_args_unit.from = args.from
-		elif "player_index" in args.from and args.from.player_index >= 0 and args.from.player_index < RunData.get_player_count():
-			_die_args_unit.from = players_ref[args.from.player_index]
-		else:
-			_die_args_unit.from = args.from
-		args = _die_args_unit
-		reset_to_default = true
+				args.from = ItemService.get_item_from_id(Keys.item_scared_sausage_hash)
+		elif not args.from is Enemy and "player_index" in args.from and args.from.player_index >= 0 and args.from.player_index < RunData.get_player_count():
+			args.from = players_ref[args.from.player_index]
 	.die(args)
-	if reset_to_default:
-		Utils.default_die_args.knockback_vector = Vector2.ZERO
-		Utils.default_die_args.cleaning_up = false
-		Utils.default_die_args.enemy_killed_by_player = true
-		Utils.default_die_args.killed_by_player_index = - 1
-		Utils.default_die_args.killing_blow_dmg_value = 0
-		Utils.default_die_args.is_burning = false
-		Utils.default_die_args.from = null
-		Utils.default_die_args.is_bullet_hell = false
-
 	# 有玩家阵亡时，原版会重置TempStats，导致玩家属性变化，但敌人属性cache住的，重置也没用
 	# 这里重置敌人cache使其生效。影响孔雀、芹菜茶、围巾等道具
 	EntityService.reset_cache()

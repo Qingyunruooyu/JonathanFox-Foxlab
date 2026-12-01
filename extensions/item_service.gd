@@ -54,8 +54,7 @@ func _foxlab_get_merged_character(player_index: int) -> CharacterData:
 			if union_meca.size() > base_meca.size():
 				changed = true
 			candidate.banned_meca_stats = union_meca
-		# TODO(jona): remove when compatible
-		if _foxlab_restrictions_have_data(restrictions, "banned_consumables") and orig.get("banned_consumables") != null:
+		if _foxlab_restrictions_have_data(restrictions, "banned_consumables"):
 			var base_consumables: Array = orig.banned_consumables
 			var union_consumables: Array = _foxlab_union_unique(base_consumables, restrictions, "banned_consumables")
 			if union_consumables.size() > base_consumables.size():
@@ -98,13 +97,6 @@ func _foxlab_union_unique(base: Array, restrictions: Dictionary, key: String) ->
 
 const FOXLAB_MOD_NAME = "JonathanFox-FoxLab"
 var foxlab_mod = null
-
-# TODO(jona): remove when compatible
-# 修复官方bug，无尽模式道具没有真正被禁用
-func _foxlab_fix_banned_items_for_endless():
-	for i in range(banned_items_for_endless.size()):
-		if banned_items_for_endless[i] is String:
-			banned_items_for_endless[i] = Keys.generate_hash(banned_items_for_endless[i])
 
 func _foxlab_init_resources():
 	foxlab_kill_nearby_icon = get_element(get_items(), Utils.item_foxlab_inner_indomitable_hash).icon
@@ -417,8 +409,8 @@ func can_item_be_mutated(item) -> bool:
 		item.my_id_hash == Utils.item_foxlab_mask_hash or \
 		item.my_id_hash == Utils.item_foxlab_buddhas_hand_hash:
 		return false
-	# TODO(jona): remove when compatible, character can't be mutated on PC
-	if item is CharacterData:
+	_foxlab_init_no_mutate_curse_characters()
+	if item is CharacterData and _foxlab_no_mutate_curse_char_hashes.has(item.my_id_hash):
 		return false
 	return .can_item_be_mutated(item)
 
@@ -516,7 +508,6 @@ func _ready() -> void :
 	call_deferred("_foxlab_init_resources")
 	call_deferred("_foxlab_init_configs")
 	call_deferred("_foxlab_init_enemies")
-	call_deferred("_foxlab_fix_banned_items_for_endless")
 	call_deferred("foxlab_ensure_enemy_registry")
 
 func get_disabled_required_update(character: CharacterData) -> UpdateData:

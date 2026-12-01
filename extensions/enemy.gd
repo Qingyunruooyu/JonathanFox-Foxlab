@@ -98,9 +98,7 @@ func _foxlab_convert_charmed_attack_behavior(p_attack_behavior: AttackBehavior, 
 		return
 	for effect_behavior in effect_behaviors.get_children():
 		if "charmed" in effect_behavior and effect_behavior.charmed:
-			var shooting_states = effect_behavior.get("_original_shooting_states") # TODO(jona): remove when compatible
-			if shooting_states != null:
-				shooting_states.push_back([p_attack_behavior, p_attack_behavior.custom_collision_layer, p_attack_behavior.custom_sprite_material])
+			effect_behavior._original_shooting_states.push_back([p_attack_behavior, p_attack_behavior.custom_collision_layer, p_attack_behavior.custom_sprite_material])
 	p_attack_behavior.custom_collision_layer = Utils.PET_PROJECTILES_BIT
 	if charm_material != null:
 		p_attack_behavior.custom_sprite_material = charm_material

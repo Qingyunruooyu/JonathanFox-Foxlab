@@ -3,6 +3,7 @@ extends "res://dlcs/dlc_2/dlc_2_data.gd"
 const FOXLAB_MUTATION_COPY_BLACKLIST_IDS = [
 	"foxlab_all_or_nothing",
 	"foxlab_apply_only",
+	"foxlab_camp_bonus",
 	"foxlab_destroy_weapons",
 	"foxlab_entity_price",
 	"foxlab_gain_stat_query",

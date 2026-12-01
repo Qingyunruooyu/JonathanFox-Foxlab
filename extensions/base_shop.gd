@@ -241,12 +241,19 @@ func foxlab_upgrade_locked_items(player_locked_items: Array, player_index: int) 
 						upgraded = rerolled
 						break
 		elif not locked_item[0].is_mutant:
-			# 无附加状态：与普通刷新一致尝试一次，获得任一状态即视为升级
-			for _i in 500:
-				var modified = ItemService.apply_item_effect_modifications(vanilla_item, player_index)
-				if modified != vanilla_item:
-					upgraded = modified
-					break
+			if primal_dread != null and not locked_item[0] is WeaponData \
+					and RunData.can_mutate_random_item(player_index) and ItemService.can_item_be_mutated(vanilla_item):
+				var mutated = primal_dread.mutant_item(vanilla_item, player_index)
+				primal_dread.last_copied_effect = null
+				if mutated != null and mutated.mutation_removed_effects.size() > vanilla_item.mutation_removed_effects.size():
+					upgraded = mutated
+			if upgraded == null:
+				# 无附加状态：与普通刷新一致尝试一次，获得任一状态即视为升级
+				for _i in 500:
+					var modified = ItemService.apply_item_effect_modifications(vanilla_item, player_index)
+					if modified != vanilla_item:
+						upgraded = modified
+						break
 		if upgraded != null:
 			locked_item[0] = upgraded
 			RunData.add_tracked_value(player_index, Utils.item_foxlab_fishing_net_hash, 1)

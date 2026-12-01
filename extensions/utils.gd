@@ -125,6 +125,7 @@ var foxlab_lose_item_on_reroll_hash: int = Keys.generate_hash("foxlab_lose_item_
 var foxlab_curse_item_by_price_hash: int = Keys.generate_hash("foxlab_curse_item_by_price")
 var foxlab_price_digit_hash: int = Keys.generate_hash("foxlab_price_digit")
 var foxlab_upgrade_locked_item_on_reroll_hash: int = Keys.generate_hash("foxlab_upgrade_locked_item_on_reroll")
+var foxlab_camp_bonus_hash: int = Keys.generate_hash("foxlab_camp_bonus")
 var foxlab_different_enemy_hash: int = Keys.generate_hash("foxlab_different_enemy")
 var foxlab_projectile_on_enemy_type_change_hash: int = Keys.generate_hash("foxlab_projectile_on_enemy_type_change")
 var foxlab_explode_on_burn_hash: int = Keys.generate_hash("foxlab_explode_on_burn")

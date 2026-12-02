@@ -175,11 +175,29 @@ func foxlab_remember_shop_items(player_index: int) -> void:
 	if not RunData.get_player_effect_bool(Utils.foxlab_remember_shop_items_hash, player_index):
 		return
 	for item in RunData.locked_shop_items[player_index]:
+		var locked_choice = -1
+		for shop_node in RunData.foxlab_shop_items[player_index]:
+			if is_instance_valid(shop_node) and shop_node.active and shop_node.locked and shop_node.item_data.my_id_hash == item[0].my_id_hash:
+				locked_choice = shop_node.effect_choice_selected
+				break
+		if item[0].is_meca:
+			if item[0] is WeaponData:
+				item[0].set_meta("foxlab_meca_choice", locked_choice)
+			elif Utils.foxlab_find_buddhas_hand_effect(item[0]) != null:
+				Utils.foxlab_store_buddhas_hand_choice(item[0], locked_choice, player_index)
 		RunData.foxlab_remember_item(item[0], player_index)
 	for item in RunData.foxlab_shop_items[player_index]:
 		if is_instance_valid(item) and item.active and not item.locked:
+			if item.item_data.is_meca:
+				if item.item_data is WeaponData:
+					item.item_data.set_meta("foxlab_meca_choice", item.effect_choice_selected)
+				elif Utils.foxlab_find_buddhas_hand_effect(item.item_data) != null:
+					Utils.foxlab_store_buddhas_hand_choice(item.item_data, item.effect_choice_selected, player_index)
 			RunData.foxlab_remember_item(item.item_data, player_index)
 	RunData.foxlab_modify_weapon(player_index)
+	for weapon in RunData.foxlab_remembered_weapons[player_index]:
+		if weapon.has_meta("foxlab_meca_choice"):
+			weapon.remove_meta("foxlab_meca_choice")
 	RunData.foxlab_update_remembered_item(player_index)
 
 # 原版 on_shop_item_bought/on_shop_item_banned 按 my_id 擦除商店元组列表里的首个匹配，
@@ -363,6 +381,7 @@ func _ready() -> void :
 			var weapon_to_keep:WeaponData = weapons[weapon_idx_to_keep]
 			for i in range(weapons.size()):
 				if i != weapon_idx_to_keep:
+					RunData.add_meca_parts(ItemService.get_meca_parts(weapons[i]), player_index)
 					RunData.remove_weapon(weapons[i], player_index)
 			_on_foxlab_weapon_gear_changed(player_index)
 			var recycling_value = ItemService.get_recycling_value(RunData.current_wave, weapon_to_keep.value, player_index, true, false)

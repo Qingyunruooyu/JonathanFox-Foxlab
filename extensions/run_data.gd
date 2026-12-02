@@ -3,7 +3,9 @@ extends "res://singletons/run_data.gd"
 #孟婆相关
 var foxlab_remembered_items = [ [], [], [], [] ]
 var foxlab_remembered_weapons = [ [], [], [], [] ]
+var foxlab_broken_remembered_weapons = [ [], [], [], [] ]
 var foxlab_shop_items = [ [], [], [], [] ]
+var _foxlab_forgetting = false
 
 #鬼差相关
 var foxlab_is_midnight = [false, false, false, false]
@@ -116,16 +118,23 @@ func foxlab_update_remembered_item(player_index: int):
 func foxlab_forget_item_entry(player_index:int):
 	foxlab_remembered_weapons[player_index].clear()
 	foxlab_remembered_items[player_index].clear()
+	foxlab_broken_remembered_weapons[player_index].clear()
 
-func foxlab_forget_a_weapon(weapon, player_index):
-	Utils.reset_stat_cache(player_index)
+func foxlab_pop_remembered_segment(weapon) -> Array:
+	var popped = []
 	var effects: Array = weapon.effects
 	# 倒着找，只找最后一次记忆的效果段 （孟婆记忆面具，面具换掉孟婆从而保留的效果，不会失去）
 	for i in range(effects.size(), 0, -1):
 		if effects[i - 1].custom_key_hash == Utils.foxlab_remembered_effect_begin_hash:
 			while effects.size() >= i:
-				effects.pop_back().unapply(player_index)
+				popped.append(effects.pop_back())
 			break
+	return popped
+
+func foxlab_forget_a_weapon(weapon, player_index):
+	Utils.reset_stat_cache(player_index)
+	for effect in foxlab_pop_remembered_segment(weapon):
+		effect.unapply(player_index)
 
 func foxlab_forget_item(player_index: int):
 	if not foxlab_remembered_items[player_index].empty():
@@ -152,6 +161,11 @@ func foxlab_forget_item(player_index: int):
 		foxlab_remembered_weapons[player_index].clear()
 		LinkedStats.reset_player(player_index)
 
+	if not foxlab_broken_remembered_weapons[player_index].empty():
+		for weapon in foxlab_broken_remembered_weapons[player_index]:
+			foxlab_pop_remembered_segment(weapon)
+		foxlab_broken_remembered_weapons[player_index].clear()
+
 func foxlab_adjust_weapon_effect(effect: Effect, weapon: WeaponData):
 	if effect is WeaponStackEffect: # stick
 		effect.weapon_stacked_name = weapon.name
@@ -174,7 +188,11 @@ func foxlab_duplicate_effects_for_copy(item_data) -> Array:
 			option_indexes.append(i)
 	var skip_index: int = -1
 	if option_indexes.size() >= 2:
-		skip_index = Utils.get_rand_element(option_indexes)
+		var meca_choice: int = item_data.get_meta("foxlab_meca_choice", -1)
+		if meca_choice == 0 or meca_choice == 1:
+			skip_index = option_indexes[1 - meca_choice]
+		else:
+			skip_index = Utils.get_rand_element(option_indexes)
 	var duplicated: Array = []
 	for i in item_data.effects.size():
 		var effect = item_data.effects[i]
@@ -279,6 +297,8 @@ func foxlab_item_recycle_test():
 	return true
 
 func _foxlab_try_recover_lost_item(item_data: Resource, player_index: int) -> void:
+	if _foxlab_forgetting:
+		return
 	if item_data == null or not item_data.can_be_looted:
 		return
 	if not (item_data is WeaponData or item_data is ItemData):
@@ -499,12 +519,14 @@ func get_next_level_xp_needed(player_index) -> float:
 	return get_xp_needed(get_player_level(player_index) + 1) * (1.0 + xp_needed_effect / 100.0)
 
 func add_starting_items_and_weapons() -> void :
+	_foxlab_forgetting = false
 #	assert(foxlab_item_recycle_test())
 	var effects = get_player_effects(0)
 	.add_starting_items_and_weapons()
 	effects[Utils.foxlab_wave_started_hash] = 1
 	foxlab_remembered_items = [ [], [], [], [] ]
 	foxlab_remembered_weapons = [ [], [], [], [] ]
+	foxlab_broken_remembered_weapons = [ [], [], [], [] ]
 	foxlab_shop_items = [ [], [], [], [] ]
 	ItemService.foxlab_add_pet_structure_stats()
 
@@ -587,6 +609,7 @@ func reset(restart: bool = false) -> void :
 	.reset(restart)
 
 func resume_from_state(state: Dictionary) -> void :
+	_foxlab_forgetting = false
 	.resume_from_state(state)
 	# 读档不走apply_item_effects，按恢复后的items重建次要角色限制登记
 	foxlab_rebuild_extra_char_restrictions()
@@ -659,9 +682,8 @@ var FOXLAB_AURA_BLACKLIST_EFFECT = {
 
 func after_weapon_removed(weapon: WeaponData, player_index: int) -> void :
 	.after_weapon_removed(weapon, player_index)
-	# 孟婆中途武器碎了，把记忆抹除，避免重回商店时，记忆还在（逃过了 foxlab_forget_item 批量抹除代码)
 	if not foxlab_remembered_weapons[player_index].empty():
-		foxlab_forget_a_weapon(weapon, player_index)
+		foxlab_broken_remembered_weapons[player_index].push_back(weapon)
 
 # TODO(jona): remove when compatible
 # 探测仪的官方bug，sl能白嫖

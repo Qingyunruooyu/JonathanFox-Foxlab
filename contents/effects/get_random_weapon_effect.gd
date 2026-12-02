@@ -41,7 +41,7 @@ func apply(player_index: int) -> void:
 			var meca_choice = meta.meca_choice
 			if meca_choice < 0:
 				meca_choice = Utils.get_rand_element([0, 1])
-			meta.weapon = DLC2Data.change_effect_option_to_modular_effect(meta.weapon, meca_choice)
+			meta.weapon = DLC2Data.change_effect_option_to_modular_effect(meta.weapon.duplicate(), meca_choice)
 			meta.meca_choice = -1
 	var new_weapon = RunData.add_weapon(meta.weapon, player_index)
 	RunData.emit_signal("foxlab_weapon_added", new_weapon, player_index)
@@ -167,8 +167,8 @@ func _get_rand_weapon(player_index: int) -> WeaponData:
 		var level_suffix = "" if weapon.tier == 0 else ("_%d" % [weapon.tier + 1])
 		var break_effect = load("res://dlcs/dlc_1/weapons/melee/brick/%d/brick%s_effect_0.tres" % [weapon.tier + 1, level_suffix])
 		new_effects.append(break_effect)
-		meta.extra_item_id += tr("EFFECT_FOXLAB_LPAREN") + "[color=#%s]+%s[/color]" % [ ProgressData.settings.color_negative, tr("WEAPON_BRICK")] + tr("EFFECT_FOXLAB_RPAREN")
-		begin_effect.key += tr("EFFECT_FOXLAB_LPAREN") + "+%s" % [tr("WEAPON_BRICK")] + tr("EFFECT_FOXLAB_RPAREN")
+		meta.extra_item_id += tr("EFFECT_FOXLAB_LPAREN") + "[color=#%s]%s[/color]" % [ ProgressData.settings.color_negative, tr("EFFECT_FOXLAB_FRAGILE")] + tr("EFFECT_FOXLAB_RPAREN")
+		begin_effect.key += tr("EFFECT_FOXLAB_LPAREN") + tr("EFFECT_FOXLAB_FRAGILE") + tr("EFFECT_FOXLAB_RPAREN")
 		meta.is_const_weapon = 0
 		weapon.effects.append_array(new_effects)
 	elif meta.item == null:

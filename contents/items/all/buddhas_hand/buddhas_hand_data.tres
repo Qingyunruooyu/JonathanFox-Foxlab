@@ -10,7 +10,6 @@
 [resource]
 script = ExtResource( 4 )
 my_id = "item_foxlab_buddhas_hand"
-foxlab_required_item_set = [ "abyssal_terrors" ]
 unlocked_by_default = true
 can_be_looted = true
 icon = ExtResource( 7 )

@@ -578,18 +578,31 @@ func foxlab_graft_buddhas_hand_display(item_data, player_index: int):
 		return null
 	effect.try_generate(player_index)
 	var meta = RunData.get_foxlab_buddhas_hand_meta(player_index)[0 if effect.value == 1 else 1]
-	if meta.weapon == null or not meta.weapon.is_meca:
-		return null
 	var options = []
-	for e in meta.weapon.effects:
-		if e is EffectOption:
-			options.append(e.duplicate())
-	if options.size() < 2:
+	if meta.weapon.is_meca:
+		for e in meta.weapon.effects:
+			if e is EffectOption:
+				options.append(e.duplicate())
+	var has_stale = item_data.is_meca
+	if not has_stale:
+		for e in item_data.effects:
+			if e is EffectOption:
+				has_stale = true
+				break
+	if options.size() < 2 and not has_stale:
 		return null
 	var display = item_data.duplicate()
-	display.is_meca = true
-	display.effects = item_data.effects.duplicate()
-	display.effects.append_array(options)
+	var cleaned = []
+	for e in item_data.effects:
+		if e is EffectOption:
+			continue
+		cleaned.append(e)
+	display.effects = cleaned
+	if options.size() >= 2:
+		display.is_meca = true
+		display.effects.append_array(options)
+	else:
+		display.is_meca = false
 	return display
 
 func foxlab_store_buddhas_hand_choice(item_data, choice: int, player_index: int) -> void:

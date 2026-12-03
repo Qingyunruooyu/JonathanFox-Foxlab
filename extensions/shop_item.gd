@@ -2,7 +2,18 @@ extends "res://ui/menus/shop/shop_item.gd"
 
 onready var foxlab_material_icon = preload("res://items/materials/material_ui.png")
 
+const FOXLAB_PAUSE_BAN_BLOCK_MSEC = 2000
+
 var _foxlab_steal_timer: Timer
+var foxlab_unpause_msec: int = -1
+
+func foxlab_pause_ban_blocked() -> bool :
+	var tree = get_tree()
+	if tree == null:
+		return false
+	if tree.paused:
+		return true
+	return foxlab_unpause_msec >= 0 and OS.get_ticks_msec() - foxlab_unpause_msec < FOXLAB_PAUSE_BAN_BLOCK_MSEC
 
 ## 扩展 ##
 
@@ -40,3 +51,37 @@ func steal_item() -> void :
 			_foxlab_steal_timer.start()
 			return
 	.steal_item()
+
+# TODO(jona): vanilla bug
+# 原版商店场景整树 pause_mode=PROCESS 且 base_shop._input 无暂停守卫，泄漏的 B 键输入会在暂停/返回商店后意外禁掉道具或拆掉武器
+func _notification(what):
+	if what == NOTIFICATION_UNPAUSED:
+		foxlab_unpause_msec = OS.get_ticks_msec()
+
+func _on_BanButton_button_down():
+	if foxlab_pause_ban_blocked():
+		return
+	._on_BanButton_button_down()
+
+func _release_BanButton():
+	if foxlab_pause_ban_blocked():
+		ban_button_pressed = false
+		return
+	._release_BanButton()
+
+func _on_BanButton_pressed():
+	if foxlab_pause_ban_blocked():
+		return
+	._on_BanButton_pressed()
+
+func _on_DismantleButton_pressed():
+	if foxlab_pause_ban_blocked():
+		Utils.foxlab_log("foxlab_pause_ban_block dismantle id=", item_data.my_id, " player=", player_index)
+		return
+	._on_DismantleButton_pressed()
+
+func ban_item() -> void :
+	if foxlab_pause_ban_blocked():
+		Utils.foxlab_log("foxlab_pause_ban_block swallowed id=", item_data.my_id, " player=", player_index, " paused=", get_tree().paused)
+		return
+	.ban_item()

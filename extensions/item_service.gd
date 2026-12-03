@@ -384,7 +384,7 @@ func _foxlab_init_no_mutate_curse_characters() -> void:
 	for character in get_characters():
 		for effect in character.effects:
 			if FOXLAB_UNAPPLY_SIDE_EFFECT_IDS.has(effect.get_id()):
-				_foxlab_no_mutate_curse_char_hashes.append(character.my_id_hash)
+				_foxlab_no_mutate_curse_char_hashes[character.my_id_hash] = true
 				break
 
 # 原版 get_weapon_from_weapon_id 永远返回 _weapon_id_lookup[weapon_id] 的第一把（最低阶），
@@ -397,11 +397,11 @@ func foxlab_get_weapon_from_weapon_id(weapon_id_hash: int, tier: int):
 	return null
 
 ####### 扩展 ###########
-const FOXLAB_UNAPPLY_SIDE_EFFECT_IDS = [
-	"foxlab_stat_recover",
-	"foxlab_take_away",
-]
-var _foxlab_no_mutate_curse_char_hashes: Array = []
+const FOXLAB_UNAPPLY_SIDE_EFFECT_IDS = {
+	"foxlab_stat_recover": true,
+	"foxlab_take_away": true,
+}
+var _foxlab_no_mutate_curse_char_hashes = {}
 var _foxlab_no_mutate_curse_chars_scanned = false
 
 func can_item_be_mutated(item) -> bool:

@@ -279,27 +279,82 @@ var foxlab_item_pinned_in_inventory = {
 
 var foxlab_on_android: bool = false
 
-var foxlab_weapon_bound_key_hashes = [
-	Keys.crit_on_whip_tip_hash,
-	Keys.generate_hash("face_puncher_burning"),
-	Keys.generate_hash("gold_on_kill"),
-	Keys.generate_hash("gyrojets_effect"),
-	Keys.generate_hash("lose_gold_on_shot"),
-	Keys.generate_hash("piranha_effect"),
-	Keys.generate_hash("qmtato_reverse_knife_shotgun"),
-	Keys.generate_hash("qmtato_whip_effect"),
-]
+var foxlab_weapon_bound_key_hashes = {
+	# 原版
+	Keys.crit_on_whip_tip_hash: true,
+	# QMtato
+	Keys.generate_hash("face_puncher_burning"): true,
+	Keys.generate_hash("gold_on_kill"): true,
+	Keys.generate_hash("gyrojets_effect"): true,
+	Keys.generate_hash("lose_gold_on_shot"): true,
+	Keys.generate_hash("piranha_effect"): true,
+	Keys.generate_hash("qmtato_reverse_knife_shotgun"): true,
+	Keys.generate_hash("qmtato_whip_effect"): true,
+	# Capybara
+	Keys.generate_hash("capybara_damage_on_consumable_pick_up"): true,
+	Keys.generate_hash("capybara_three_weapon_stats"): true,
+}
 
-var foxlab_weapon_bound_text_keys = [
-	"EFFECT_BOOMERANG_RETURN",
-	"EFFECT_QMTATO_WHIP_RANGE",
-	"EFFECT_QMTATO_YONGCHUN_FIST",
-	"WEAPON_QMTATO_MATERIALS_GUN_DETAIL",
-]
+var foxlab_weapon_bound_text_keys = {
+	# 原版
+	"EFFECT_BOOMERANG_RETURN": true,
+	# QMtato
+	"EFFECT_QMTATO_WHIP_RANGE": true,
+	"EFFECT_QMTATO_YONGCHUN_FIST": true,
+	"WEAPON_QMTATO_MATERIALS_GUN_DETAIL": true,
+	# Fantasy
+	"EFFECT_FANTASY_CANTCOMBINE": true,
+	"EFFECT_FANTASY_DEADEYE": true,
+	"EFFECT_FANTASY_EIGHTFOLD_INFERNO": true,
+	"EFFECT_FANTASY_GOSPEL_ATTACK": true,
+	"EFFECT_FANTASY_HARP": true,
+	"EFFECT_FANTASY_SLOW_ENEMY_ON_CRIT": true,
+	# Capybara
+	"EFFECT_CAPYBARA_FOREST_BOOK_NO_TREE_DAMAGE": true,
+	"EFFECT_CAPYBARA_LISTENER_HIGH_FREQUENCY_BEAM": true,
+	# FengLiu
+	"EFFECT_ADAPTOR_SMG_0": true,
+	"EFFECT_CRESCENT_STAFF_MOON": true,
+	"EFFECT_DIAMOND_CAN_DROP_ITEM": true,
+	"EFFECT_IRON_CAN_DROP_ITEM": true,
+	"EFFECT_ORDINARY_GREATSWORD": true,
+	"EFFECT_RANDOM_COOLDOWN_DAMAGE_TEXT": true,
+	"EFFECT_RANDOM_PROJECTILES_TEXT": true,
+	"EFFECT_STONE_CAN_DROP_ITEM": true,
+	"EFFECT_STRONG_SUN_RANDOM_RAYS": true,
+	"EFFECT_TRACKING_PROJECTILE_TEXT": true,
+	"EFFECT_UNIVERSAL_PULL_METEOR": true,
+	"EFFECT_UNIVERSAL_PULL_NO_ATTACK": true,
+	"EFFECT_WEAPONS_NO_RECOIL": true,
+	"EFFECT_WOOD_CAN_DROP_ITEM": true,
+}
 
-var foxlab_weapon_bound_effect_ids = [
-	"qmtato_serialize_terra_blade_effect",
-]
+var foxlab_weapon_bound_effect_ids = {
+	# QMtato
+	"qmtato_serialize_terra_blade_effect": true,
+	# Fantasy
+	"fantasy_annihilation_ray": true,
+	"fantasy_kou_b_hand": true,
+	"fantasy_longinus": true,
+	"fantasy_phantom_gale": true,
+	"fantasy_tambourine_shockwave": true,
+	"weapon_bloodstained_banner": true,
+	"weapon_bloodstained_banner_sacrifice": true,
+	"weapon_cross_staff": true,
+	"weapon_crusader_hammer": true,
+	"weapon_dead_hand": true,
+	"weapon_earthshatter": true,
+	"weapon_finger_snap": true,
+	"weapon_frostspray": true,
+	"weapon_myriad_flourish": true,
+	"weapon_myriad_windblades": true,
+	"weapon_sage_staff": true,
+	"weapon_seven_star_sword": true,
+	"weapon_shamisen": true,
+	"weapon_silver_cross": true,
+	# Capybara
+	"capybara_no_hit_effect": true,
+}
 
 func foxlab_log(arg1 = "", arg2 = "", arg3 = "", arg4 = "", arg5 = "", arg6 = "", arg7 = "", arg8 = "", arg9 = "", arg10 = "", arg11 = "", arg12 = "", arg13 = "", arg14 = "", arg15 = "", arg16 = "") -> void:
 	var message = str(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16)

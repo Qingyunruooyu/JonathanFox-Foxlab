@@ -308,18 +308,11 @@ func _foxlab_try_recover_lost_item(item_data: Resource, player_index: int) -> vo
 	if item_data.my_id_hash in Utils.foxlab_recover_item_blacklist:
 		return
 	var effects = get_player_effects(player_index)
-	var recover_effects: Array = effects.get(Utils.foxlab_recover_lost_item_hash, [])
-	if recover_effects.empty():
+	var chance: int = effects.get(Utils.foxlab_recover_lost_item_hash, 0)
+	if chance <= 0:
 		return
-	var chance: int = 0
-	var max_recoveries: int = 0
-	for recover_effect in recover_effects:
-		chance += recover_effect[0]
-		max_recoveries = max(max_recoveries, recover_effect[1])
 	var recovered_items: Array = effects.get(Utils.foxlab_recovered_items_this_wave_hash, [])
-	if chance <= 0 or max_recoveries <= 0 or recovered_items.size() >= max_recoveries:
-		return
-	if not Utils.get_chance_success(chance / 100.0):
+	if not Utils.get_chance_success(chance / 100.0 / pow(2.0, recovered_items.size())):
 		return
 	add_tracked_value(player_index, Utils.item_foxlab_experiment_log_hash, 1)
 	var recovered_item = item_data.duplicate()

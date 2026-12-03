@@ -11,5 +11,3 @@ custom_key = "foxlab_recover_lost_item"
 storage_method = 0
 effect_sign = 3
 custom_args = [  ]
-value2 = 10
-sum_strategy = 1

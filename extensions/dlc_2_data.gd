@@ -158,9 +158,7 @@ func can_effect_be_copied_by_mutation(effect, player_index: int = -1) -> bool:
 			and RunData.get_stat_gain(effect.key_hash, player_index) < 0.0:
 		return false
 	if player_index >= 0 and effect.key_hash == Utils.foxlab_recover_lost_item_hash:
-		var chance: int = 0
-		for entry in RunData.get_player_effect(Utils.foxlab_recover_lost_item_hash, player_index):
-			chance += entry[0]
+		var chance: int = RunData.get_player_effect(Utils.foxlab_recover_lost_item_hash, player_index)
 		if chance >= MAX_USEFUL_CHANCE:
 			return false
 	if _foxlab_is_key_capped(effect, player_index):

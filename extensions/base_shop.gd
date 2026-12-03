@@ -243,38 +243,46 @@ func foxlab_upgrade_locked_items(player_locked_items: Array, player_index: int) 
 		if vanilla_item == null:
 			continue
 		var upgraded = null
-		if locked_item[0].is_cursed:
-			# 已诅咒：从原版基底重掷，诅咒系数严格更深才替换
-			if abyssal_terrors != null:
-				var recursed = abyssal_terrors.curse_item(vanilla_item, player_index, false, locked_item[0].curse_factor)
-				if recursed.curse_factor > locked_item[0].curse_factor:
-					upgraded = recursed
-		elif locked_item[0] is WeaponData and locked_item[0].is_meca:
-			# 已机械化武器：从原版基底保持rank1重掷一对属性，打分严格更优才替换
-			if primal_dread != null:
-				var current_score = _foxlab_meca_pair_score(locked_item[0], player_index)
-				for _i in 500:
-					var rerolled = primal_dread.meca_item(vanilla_item, player_index)
-					if _foxlab_meca_pair_score(rerolled, player_index) > current_score:
-						upgraded = rerolled
-						break
-		elif not locked_item[0].is_mutant:
-			if primal_dread != null and not locked_item[0] is WeaponData \
-					and RunData.can_mutate_random_item(player_index) and ItemService.can_item_be_mutated(vanilla_item):
-				var mutated = primal_dread.mutant_item(vanilla_item, player_index)
-				primal_dread.last_copied_effect = null
-				if mutated != null and mutated.mutation_removed_effects.size() > vanilla_item.mutation_removed_effects.size():
-					upgraded = mutated
-			if upgraded == null:
-				# 无附加状态：与普通刷新一致尝试一次，获得任一状态即视为升级
-				for _i in 500:
-					var modified = ItemService.apply_item_effect_modifications(vanilla_item, player_index)
-					if modified != vanilla_item:
-						upgraded = modified
-						break
+		match ItemService.get_flavor(locked_item[0]):
+			ItemFlavor.CURSED:
+				# 已诅咒：从原版基底重掷，诅咒系数严格更深才替换
+				if abyssal_terrors != null:
+					var recursed = abyssal_terrors.curse_item(vanilla_item, player_index, false, locked_item[0].curse_factor)
+					if recursed.curse_factor > locked_item[0].curse_factor:
+						upgraded = recursed
+			ItemFlavor.MECA:
+				# 已机械化武器：从原版基底保持rank1重掷一对属性，打分严格更优才替换
+				if primal_dread != null and locked_item[0] is WeaponData:
+					var current_score = _foxlab_meca_pair_score(locked_item[0], player_index)
+					for _i in 500:
+						var rerolled = primal_dread.meca_item(vanilla_item, player_index)
+						if _foxlab_meca_pair_score(rerolled, player_index) > current_score:
+							upgraded = rerolled
+							break
+			ItemFlavor.MUTANT:
+				upgraded = _foxlab_mutate_locked_item(primal_dread, locked_item[0], player_index)
+			_:
+				upgraded = _foxlab_mutate_locked_item(primal_dread, vanilla_item, player_index)
+				if upgraded == null:
+					# 无附加状态：与普通刷新一致尝试一次，获得任一状态即视为升级
+					for _i in 500:
+						var modified = ItemService.apply_item_effect_modifications(vanilla_item, player_index)
+						if modified != vanilla_item:
+							upgraded = modified
+							break
 		if upgraded != null:
 			locked_item[0] = upgraded
 			RunData.add_tracked_value(player_index, Utils.item_foxlab_fishing_net_hash, 1)
+
+func _foxlab_mutate_locked_item(primal_dread, item_data, player_index: int):
+	if primal_dread == null or item_data is WeaponData \
+			or not RunData.can_mutate_random_item(player_index) or not ItemService.can_item_be_mutated(item_data):
+		return null
+	var mutated = primal_dread.mutant_item(item_data, player_index)
+	primal_dread.last_copied_effect = null
+	if mutated != null and mutated.mutation_removed_effects.size() > item_data.mutation_removed_effects.size():
+		return mutated
+	return null
 
 func _foxlab_get_vanilla_copy(item_data):
 	if item_data is WeaponData:

@@ -32,7 +32,6 @@ const EXTENSION_SCRIPTS = [
 	"scapegoat.gd",
 	"consumable.gd",
 	"catling_gun.gd",
-	"dino_egg.gd",
 	"upgrades_ui_player_container.gd",
 	"upgrade_ui.gd",
 	"coop_item_popup.gd",

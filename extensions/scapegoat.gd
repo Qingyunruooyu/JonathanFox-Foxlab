@@ -51,10 +51,7 @@ func update_highlight(_value: bool = true):
 		call_deferred("_foxlab_update_coop_hightlight")
 
 func take_damage(value: int, args: TakeDamageArgs) -> Array:
-	var dmg_taken = [0, 0]
-	# TODO(jona): remove when compatible
-	if not (args.hitbox and args.hitbox.is_healing):
-		dmg_taken = .take_damage(value, args)
+	var dmg_taken = .take_damage(value, args)
 	if dmg_taken[1] > 0:
 		var material = RunData.get_player_effect(Utils.foxlab_materials_on_scapegoat_hit_hash, player_index)
 		if material > 0:

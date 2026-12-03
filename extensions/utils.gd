@@ -941,14 +941,8 @@ func foxlab_clear_wanted_caches() -> void :
 
 func foxlab_is_dlc_stat_active(stat_hash: int) -> bool:
 	if stat_hash == Keys.stat_curse_hash:
-		# TODO(jona): remove when compatible
-		if not ProgressData.has_method("is_curse_active"):
-			return ProgressData.has_item_set("abyssal_terrors")
 		return ProgressData.is_curse_active()
 	if stat_hash == Keys.stat_evolution_hash:
-		# TODO(jona): remove when compatible
-		if not ProgressData.has_method("is_evolution_active"):
-			return ProgressData.has_item_set("primal_dread")
 		return ProgressData.is_evolution_active()
 	return true
 

@@ -542,11 +542,6 @@ func init_elites_spawn(base_wave: int = 10, horde_chance: float = 0.4) -> void :
 				horde_chance = 1.0
 	.init_elites_spawn(base_wave, horde_chance)
 
-# TODO(jona): remove when compatible
-func apply_evolution_to_current_elite() -> void :
-	.apply_evolution_to_current_elite()
-	start_wave_state.elites_spawn = elites_spawn.duplicate(true)
-
 # 初始携带就能增加统计数据的角色/道具（如面具、佛手、无面）
 func revert_all_selections() -> void :
 	.revert_all_selections()
@@ -677,10 +672,3 @@ func after_weapon_removed(weapon: WeaponData, player_index: int) -> void :
 	.after_weapon_removed(weapon, player_index)
 	if not foxlab_remembered_weapons[player_index].empty():
 		foxlab_broken_remembered_weapons[player_index].push_back(weapon)
-
-# TODO(jona): remove when compatible
-# 探测仪的官方bug，sl能白嫖
-func get_state() -> Dictionary:
-	var state = .get_state()
-	state.elites_spawn = state.elites_spawn.duplicate(true)
-	return state

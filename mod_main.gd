@@ -15,6 +15,7 @@ const EXTENSION_SCRIPTS = [
 	"main.gd",
 	"wave_manager.gd",
 	"base_shop.gd",
+	"player_gear_container.gd",
 	"shop_item.gd",
 	"floating_text_manager.gd",
 	"entity_spawner.gd",

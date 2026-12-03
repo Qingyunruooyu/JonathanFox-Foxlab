@@ -116,6 +116,11 @@ func duplicate():
 
 func serialize() -> Dictionary:
 	var serialized = .serialize()
+	# TODO(jona): vanilla bug
+	# 原版 serialize 只逐件存诅咒道具，同名异变道具会共用首件的序列化结果，存读档后丢失异变状态
+	for i in items.size():
+		if items[i].is_mutant:
+			serialized.items[i] = items[i].serialize()
 
 	serialized.foxlab_buddhas_hand_meta = []
 	for src_meta in foxlab_buddhas_hand_meta:

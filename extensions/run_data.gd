@@ -515,7 +515,10 @@ func add_starting_items_and_weapons() -> void :
 	_foxlab_forgetting = false
 #	assert(foxlab_item_recycle_test())
 	var effects = get_player_effects(0)
+	var triggers_before: bool = _triggers_stat_gain_effects
+	_triggers_stat_gain_effects = true
 	.add_starting_items_and_weapons()
+	_triggers_stat_gain_effects = triggers_before
 	effects[Utils.foxlab_wave_started_hash] = 1
 	foxlab_remembered_items = [ [], [], [], [] ]
 	foxlab_remembered_weapons = [ [], [], [], [] ]

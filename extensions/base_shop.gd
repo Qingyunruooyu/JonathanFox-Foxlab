@@ -282,14 +282,15 @@ func _foxlab_mutate_locked_item(primal_dread, item_data, player_index: int):
 	primal_dread.last_copied_effect = null
 	if mutated == null or mutated.mutation_removed_effects.size() <= item_data.mutation_removed_effects.size():
 		return null
+	var cost: int = 1 if item_data.is_mutant else int(max(1, round(Utils.FOXLAB_MUTATION_EVOLUTION_PER_VALUE * item_data.value)))
 	for effect in mutated.effects:
 		if effect.key_hash == Keys.stat_evolution_hash and effect.custom_key_hash == Keys.empty_hash and effect.get_id() == "effect":
-			effect.value -= 1
+			effect.value -= cost
 			return mutated
 	var evolution_effect = Effect.new()
 	evolution_effect.key = "stat_evolution"
 	evolution_effect.key_hash = Keys.stat_evolution_hash
-	evolution_effect.value = -1
+	evolution_effect.value = - cost
 	mutated.effects.append(evolution_effect)
 	return mutated
 

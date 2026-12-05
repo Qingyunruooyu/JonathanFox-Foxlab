@@ -23,14 +23,13 @@
 [ext_resource path="res://mods-unpacked/JonathanFox-FoxLab/contents/items/all/tracker/tracker_data.tres" type="Resource" id=21]
 [ext_resource path="res://items/all/00_base_game/turret_flame/turret_flame_data.tres" type="Resource" id=22]
 [ext_resource path="res://items/all/03_paws_n_claws/bot_o_mine/bot_o_mine.tres" type="Resource" id=23]
-
 [ext_resource path="res://weapons/melee/awl/1/awl_data.tres" type="Resource" id=25]
 [ext_resource path="res://weapons/ranged/carbon_bow/1/carbon_bow_1_data.tres" type="Resource" id=26]
 [ext_resource path="res://weapons/melee/crowbar/1/crowbar_data.tres" type="Resource" id=27]
+
 [resource]
 script = ExtResource( 9 )
 my_id = "character_foxlab_programmer"
-required_item_set = "jonathanfox_foxlab"
 unlocked_by_default = true
 can_be_looted = true
 icon = ExtResource( 1 )
@@ -43,12 +42,19 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
 curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = ""
 max_nb = -1
 item_appearances = [ ExtResource( 8 ), ExtResource( 16 ), ExtResource( 7 ) ]
 tags = [  ]
+minimum_difficulty = 0
 wanted_tags = [ "stat_engineering", "structure" ]
 banned_item_groups = [  ]
 banned_items = [  ]
 banned_upgrades = [  ]
+banned_meca_stats = [  ]
+banned_consumables = [  ]
 starting_weapons = [ ExtResource( 10 ), ExtResource( 11 ), ExtResource( 12 ), ExtResource( 25 ), ExtResource( 26 ), ExtResource( 27 ) ]
 starting_items = [ ExtResource( 21 ), ExtResource( 22 ), ExtResource( 23 ) ]
+required_item_set = "jonathanfox_foxlab"

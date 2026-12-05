@@ -30,16 +30,13 @@
 [ext_resource path="res://mods-unpacked/JonathanFox-FoxLab/contents/items/characters/undead/undead_effect_2a.tres" type="Resource" id=28]
 [ext_resource path="res://weapons/ranged/rail_gun/1/rail_gun_1_data.tres" type="Resource" id=29]
 [ext_resource path="res://mods-unpacked/JonathanFox-FoxLab/contents/items/characters/undead/undead_effect_0a.tres" type="Resource" id=30]
-
 [ext_resource path="res://weapons/melee/meat_tenderizer/1/meat_tenderizer_1_data.tres" type="Resource" id=31]
 [ext_resource path="res://weapons/ranged/machinegun/1/machinegun_data.tres" type="Resource" id=32]
 [ext_resource path="res://weapons/ranged/pan_flute/1/pan_flute_data.tres" type="Resource" id=33]
+
 [resource]
 script = ExtResource( 1 )
 my_id = "character_foxlab_undead"
-required_item_set = "jonathanfox_foxlab"
-foxlab_required_item_set = [ "abyssal_terrors" ]
-required_dlc_stat = "curse"
 unlocked_by_default = true
 can_be_looted = true
 icon = ExtResource( 2 )
@@ -52,12 +49,20 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
 curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = "curse"
 max_nb = -1
 item_appearances = [ ExtResource( 5 ), ExtResource( 6 ), ExtResource( 24 ) ]
 tags = [  ]
+minimum_difficulty = 0
 wanted_tags = [ "enemy_interact", "xp_gain" ]
 banned_item_groups = [  ]
 banned_items = [ "item_bloody_hand", "item_blood_donation", "item_magma_boots", "item_foxlab_omnic_crisis" ]
 banned_upgrades = [  ]
+banned_meca_stats = [  ]
+banned_consumables = [  ]
 starting_weapons = [ ExtResource( 11 ), ExtResource( 23 ), ExtResource( 22 ), ExtResource( 12 ), ExtResource( 25 ), ExtResource( 8 ), ExtResource( 16 ), ExtResource( 20 ), ExtResource( 31 ), ExtResource( 15 ), ExtResource( 9 ), ExtResource( 19 ), ExtResource( 13 ), ExtResource( 18 ), ExtResource( 14 ), ExtResource( 17 ), ExtResource( 29 ), ExtResource( 32 ), ExtResource( 33 ), ExtResource( 10 ) ]
 starting_items = [  ]
+required_item_set = "jonathanfox_foxlab"
+foxlab_required_item_set = [ "abyssal_terrors" ]

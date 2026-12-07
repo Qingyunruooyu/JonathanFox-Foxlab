@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
 arg_index = 2
-arg_sign = 2
+arg_sign = 6
 arg_value = 2
 arg_format = 0
 arg_key = "BARYONYX_NAME"

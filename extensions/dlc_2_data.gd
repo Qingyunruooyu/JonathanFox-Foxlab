@@ -55,6 +55,17 @@ var _foxlab_capped_keys = {
 	Utils.foxlab_spawn_landmine_on_entering_birth_area_hash : Utils.FOXLAB_MOM_LANDMINE_MAX_PER_WAVE
 	}
 
+# TODO(jona): vanilla bug
+var _foxlab_plural_marker_keys = {
+	Keys.bounce_hash: "effect_bouncing_plural",
+	Keys.piercing_hash: "effect_piercing_plural",
+	Keys.free_rerolls_hash: "effect_free_shop_reroll_plural",
+	Keys.gold_on_cursed_enemy_kill_hash: "effect_gold_on_cursed_enemy_kill_plural",
+	Keys.burning_spread_hash: "effect_burning_spread_plural",
+	Keys.trees_hash: "effect_trees_plural",
+	Keys.hit_protection_hash: "effect_hit_protection_plural",
+}
+
 var _foxlab_mutation_rules_initialized = false
 var _foxlab_mutation_context_player: int = -1
 
@@ -109,7 +120,13 @@ func _foxlab_init_mutation_rules() -> void:
 	mutation_saturating_chance_keys.append(Utils.foxlab_upgrade_locked_item_on_reroll_hash)
 	mutation_saturating_chance_custom_keys.append(Utils.foxlab_landmines_on_death_chance_hash)
 	mutation_scaled_value2_keys.append(Utils.foxlab_heal_when_kill_nearby_hash)
-	mutation_min_scale[Utils.foxlab_projectile_on_hit_hash] = 0.7
+	var min_scale_entries = {
+		Utils.foxlab_projectile_on_hit_hash: 0.7,
+		Utils.foxlab_projectile_on_enemy_type_change_hash: 0.7,
+		Utils.foxlab_different_enemy_hash: 0.7,
+	}
+	mutation_min_scale.merge(min_scale_entries)
+	mutation_marker_plural_text_keys.merge(_foxlab_plural_marker_keys)
 	_foxlab_mutation_rules_initialized = true
 
 
@@ -120,6 +137,13 @@ func _foxlab_is_key_capped(effect, player_index):
 	if player_index >= 0:
 		return effect.key_hash in _foxlab_capped_keys and RunData.get_player_effect(effect.key_hash, player_index) >= _foxlab_capped_keys[effect.key_hash]
 	return false
+
+
+func _foxlab_is_same_plural_family(a, b) -> bool:
+	var a_text: String = a.text_key.to_lower()
+	var b_text: String = b.text_key.to_lower()
+	return a_text == b_text or a_text + "_plural" == b_text or b_text + "_plural" == a_text
+
 
 ######## 扩展 ######
 
@@ -178,6 +202,12 @@ func _scale_copied_effect(effect, player_index: int) -> void:
 func _can_merge_tumor_effects(a, b) -> bool:
 	if a.custom_key_hash == Utils.foxlab_heal_when_kill_nearby_hash or b.custom_key_hash == Utils.foxlab_heal_when_kill_nearby_hash:
 		return false
+	if a.key_hash == b.key_hash and _foxlab_plural_marker_keys.has(a.key_hash) and _foxlab_is_same_plural_family(a, b):
+		var a_text: String = a.text_key
+		a.text_key = b.text_key
+		var merged: bool = ._can_merge_tumor_effects(a, b)
+		a.text_key = a_text
+		return merged
 	return ._can_merge_tumor_effects(a, b)
 
 

@@ -495,27 +495,39 @@ func foxlab_pickup_random_bosses() -> Array:
 	if all_bosses.empty():
 		return [ ]
 	var bosses = all_bosses.duplicate()
-	if bosses.size() != FOXLAB_BOSS_SPAWN_NUM:
-		if bosses.size() > FOXLAB_BOSS_SPAWN_NUM:
-			bosses.shuffle()
-			bosses = bosses.slice(0, FOXLAB_BOSS_SPAWN_NUM - 1)
-		else:
-			while bosses.size() < FOXLAB_BOSS_SPAWN_NUM:
-				bosses.append(Utils.get_rand_element(all_bosses))
+	bosses.shuffle()
+	if bosses.size() > FOXLAB_BOSS_SPAWN_NUM:
+		bosses = bosses.slice(0, FOXLAB_BOSS_SPAWN_NUM - 1)
+	elif bosses.size() < FOXLAB_BOSS_SPAWN_NUM:
+		while bosses.size() < FOXLAB_BOSS_SPAWN_NUM:
+			bosses.append(Utils.get_rand_element(all_bosses))
 
 	assert(bosses.size() == FOXLAB_BOSS_SPAWN_NUM)
-	var group = preload("res://zones/common/elite/group_elite.tres").duplicate()
-	group.repeating_interval = FOXLAB_BOSS_INTERVAL
-	group.repeating = 999
+	var boss_chance: float = FOXLAB_BOSS_SPAWN_CHANCE / 100.0
+	var second_chance: float = (FOXLAB_BOSS_SPAWN_NUM * (FOXLAB_BOSS_SPAWN_NUM - 1) / 2.0) * boss_chance * boss_chance * pow(1.0 - boss_chance, FOXLAB_BOSS_SPAWN_NUM - 2)
+	var opening_group = preload("res://zones/common/elite/group_elite.tres").duplicate()
+	opening_group.repeating = -1
+	opening_group.wave_units_data = [
+		foxlab_create_boss_wave_unit(bosses[0].scene, 1.0),
+		foxlab_create_boss_wave_unit(bosses[1].scene, second_chance)
+	]
+
+	var repeating_group = preload("res://zones/common/elite/group_elite.tres").duplicate()
+	repeating_group.spawn_chance = 0.0
+	repeating_group.repeating_interval = FOXLAB_BOSS_INTERVAL
+	repeating_group.repeating = 999
 	var units = []
 	for boss in bosses:
-		var wave_unit_data = WaveUnitData.new()
-		wave_unit_data.type = EntityType.BOSS
-		wave_unit_data.spawn_chance = FOXLAB_BOSS_SPAWN_CHANCE / 100.0
-		wave_unit_data.unit_scene = boss.scene
-		units.append(wave_unit_data)
-	group.wave_units_data = units
-	return [group]
+		units.append(foxlab_create_boss_wave_unit(boss.scene, FOXLAB_BOSS_SPAWN_CHANCE / 100.0))
+	repeating_group.wave_units_data = units
+	return [opening_group, repeating_group]
+
+func foxlab_create_boss_wave_unit(scene: PackedScene, chance: float) -> WaveUnitData:
+	var wave_unit_data = WaveUnitData.new()
+	wave_unit_data.type = EntityType.BOSS
+	wave_unit_data.spawn_chance = chance
+	wave_unit_data.unit_scene = scene
+	return wave_unit_data
 
 func foxlab_pickup_random_elites(is_unknown: bool) -> Array:
 	var group = preload("res://zones/common/elite/group_elite.tres").duplicate()

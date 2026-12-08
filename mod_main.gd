@@ -66,6 +66,7 @@ var foxlab_current_settings: Dictionary
 func _init():
 	ModLoaderLog.info("Init", MOD_NAME)
 	foxlab_current_settings = DEFAULT_SETTINGS.duplicate()
+	_foxlab_clean_dead_global_classes()
 	for script in EXTENSION_SCRIPTS:
 		ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + script)
 
@@ -73,6 +74,21 @@ func _ready():
 	for script in READY_EXTENSION_SCRIPTS:
 		ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + script)
 	call_deferred("_foxlab_init_configs")
+
+func _foxlab_clean_dead_global_classes() -> void:
+	var classes = ProjectSettings.get_setting("_global_script_classes")
+	if not classes is Array or classes.empty():
+		return
+	var cleaned = []
+	for entry in classes:
+		if entry is Dictionary:
+			var path = String(entry.get("path", ""))
+			if path.begins_with("res://tests/partial_doubles/") and not ResourceLoader.exists(path, "Script"):
+				continue
+		cleaned.append(entry)
+	if cleaned.size() != classes.size():
+		ProjectSettings.set_setting("_global_script_classes", cleaned)
+		ModLoaderLog.info("removed %d dead test classes" % (classes.size() - cleaned.size()), MOD_NAME)
 
 func is_transform_vanilla_only():
 	return foxlab_current_settings["FOXLAB_TRANSFORM_VANILLA_ONLY"]

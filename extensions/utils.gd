@@ -186,6 +186,7 @@ var item_foxlab_salvation_hash: int = Keys.generate_hash("item_foxlab_salvation"
 var consumable_foxlab_seed_hash: int = Keys.generate_hash("consumable_foxlab_seed")
 var item_foxlab_shadow_hash: int = Keys.generate_hash("item_foxlab_shadow")
 var character_foxlab_nyuba_hash: int = Keys.generate_hash("character_foxlab_nyuba")
+var foxlab_therizinosaurus_hash: int = Keys.generate_hash("therizinosaurus")
 
 var foxlab_recover_item_blacklist = {
 	item_foxlab_experiment_log_hash: 0,

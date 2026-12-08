@@ -455,6 +455,10 @@ func _get_rand_item_for_wave(wave: int, player_index: int, type: int, args: GetR
 
 	var elt = ._get_rand_item_for_wave(wave, player_index, type, args)
 
+	# 和蝾螈类似，限制渔网和实验记录出场率，避免变成渔网兄弟、实验兄弟
+	if elt.my_id_hash in [Utils.item_foxlab_experiment_log_hash, Utils.item_foxlab_fishing_net_hash] and randf() < 0.5:
+		elt = ._get_rand_item_for_wave(wave, player_index, type, args)
+
 	# 非诅咒的蝾螈，刷新状态
 	if elt.my_id_hash == Keys.item_axolotl_hash and elt.effects.size() > 0 and "has_been_applied" in elt.effects[0]:
 		elt.effects[0].has_been_applied = false

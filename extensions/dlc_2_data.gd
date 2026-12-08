@@ -124,6 +124,7 @@ func _foxlab_init_mutation_rules() -> void:
 		Utils.foxlab_projectile_on_hit_hash: 0.7,
 		Utils.foxlab_projectile_on_enemy_type_change_hash: 0.7,
 		Utils.foxlab_different_enemy_hash: 0.7,
+		Utils.foxlab_level_up_bonus_crate_hash: 0.5,
 	}
 	mutation_min_scale.merge(min_scale_entries)
 	mutation_marker_plural_text_keys.merge(_foxlab_plural_marker_keys)

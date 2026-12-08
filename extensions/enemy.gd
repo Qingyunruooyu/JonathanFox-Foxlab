@@ -160,6 +160,14 @@ func foxlab_on_died(_entity, _die_args) -> void:
 			proj._sprite.material = Utils.projectile_outline_petrol_shadermat if proj.evolution_puddle_type == proj.EVOLUTION_PUDDLE_PETROL else Utils.projectile_outline_shadermat
 	_foxlab_restore_charm_outline_sprites()
 
+func _foxlab_theri_evo_scale_fix() -> void:
+	if enemy_id_hash != Utils.foxlab_therizinosaurus_hash:
+		return
+	if _texture_base == null or sprite.texture == _texture_base:
+		return
+	var ratio: float = _texture_base.get_height() / sprite.texture.get_height()
+	sprite.scale = Vector2(ratio, ratio)
+
 ######## 扩展 ######
 
 func _ready():
@@ -175,6 +183,7 @@ func init(zone_min_pos: Vector2, zone_max_pos: Vector2, p_players_ref: Array = [
 	.init(zone_min_pos, zone_max_pos, p_players_ref, entity_spawner_ref)
 	_foxlab_burn_surplus = max(0.0, (RunData.sum_all_player_effects(Keys.burning_cooldown_reduction_hash)\
 		- RunData.sum_all_player_effects(Keys.burning_cooldown_increase_hash)) / 100.0 - FOXLAB_BURN_SURPLUS_START)
+	call_deferred("_foxlab_theri_evo_scale_fix")
 
 func respawn() -> void :
 	.respawn()

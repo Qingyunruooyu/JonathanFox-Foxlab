@@ -1,8 +1,6 @@
 extends "res://effects/items/double_value_effect.gd"
 
 # TODO(jona): vanilla bug
-# 原版 DoubleValueEffect 的 KEY_VALUE 存储无脑 append 重复条目，叠加 player.gd 的 decaying 计时器对同(stat,duration)条目用新值顶掉旧值，变异复制出的效果无法正确叠加
-
 static func get_id() -> String:
 	return "foxlab_double_value"
 

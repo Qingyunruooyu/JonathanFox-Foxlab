@@ -592,6 +592,8 @@ func _on_foxlab_item_added(new_item, item_count: int, player_index: int):
 func _on_foxlab_item_added_core(new_item, item_count: int, player_index: int):
 	if get_tree() == null or get_tree().current_scene != self:
 		return
+	if _players[player_index].dead:
+		return
 	var player = _players[player_index]
 	var icon_scale = Utils.foxlab_fit_item_icon_scale(new_item.icon)
 	var pos = player.global_position - 1.5 * _floating_text_manager.players_add_stats_count[player_index] * _floating_text_manager.offset
@@ -947,8 +949,10 @@ func _on_WaveTimer_timeout() -> void :
 		# 先移除临时武器，避免排险者的异变会合入临时武器
 		_players[player_index].foxlab_remove_temp_weapon()
 
-		if _players[player_index].dead:
-			continue
+		# 敌袭结束后获得道具；条目格式：[道具key, 个数, 诅咒标记]
+		for receive_item_effect in RunData.get_player_effect(Utils.foxlab_effect_receive_item_at_wave_end_hash, player_index):
+			foxlab_get_item(receive_item_effect[0], receive_item_effect[1], player_index, receive_item_effect[2])
+
 		var gain_effects = RunData.get_player_effect(Utils.foxlab_gain_scapegoat_no_hurt_hash, player_index)
 		if !(gain_effects.empty() or RunData.foxlab_nb_died_scapegoat[player_index]):
 			for gain_effect in gain_effects:
@@ -971,9 +975,6 @@ func _on_WaveTimer_timeout() -> void :
 			RunData.emit_signal("stat_added", Keys.stat_materials_hash, pending_material, - 15.0, player_index)
 			effects[Utils.foxlab_pending_material_hash] = 0
 
-		# 敌袭结束后获得道具；条目格式：[道具key, 个数, 诅咒标记]
-		for receive_item_effect in RunData.get_player_effect(Utils.foxlab_effect_receive_item_at_wave_end_hash, player_index):
-			foxlab_get_item(receive_item_effect[0], receive_item_effect[1], player_index, receive_item_effect[2])
 
 func on_levelled_up(player_index: int) -> void :
 	.on_levelled_up(player_index)

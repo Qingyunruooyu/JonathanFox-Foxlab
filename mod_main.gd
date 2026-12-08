@@ -17,6 +17,7 @@ const EXTENSION_SCRIPTS = [
 	"base_shop.gd",
 	"player_gear_container.gd",
 	"shop_item.gd",
+	"shop_items_container.gd",
 	"floating_text_manager.gd",
 	"entity_spawner.gd",
 	"entity_service.gd",
@@ -48,6 +49,9 @@ const EXTENSION_SCRIPTS = [
 	"railgun.gd",
 ]
 
+const READY_EXTENSION_SCRIPTS = [
+	"menu_item_sets.gd",
+]
 
 var ModsConfigInterface = null
 const DEFAULT_SETTINGS = {
@@ -66,7 +70,8 @@ func _init():
 		ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + script)
 
 func _ready():
-	ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + "menu_item_sets.gd")
+	for script in READY_EXTENSION_SCRIPTS:
+		ModLoaderMod.install_script_extension(FOXLAB_EXTENSION_DIR + script)
 	call_deferred("_foxlab_init_configs")
 
 func is_transform_vanilla_only():

@@ -1185,6 +1185,11 @@ func _on_player_died(player, args) -> void:
 		var source = args.from.source_spawner
 		if source is Reference and "foxlab_scene" in source:
 			RunData.foxlab_killed_by_textures[player.player_index] = args.from.sprite.texture
+	# TODO(jona): vanilla bug
+	# 原版固定显示0号玩家，改为显示最后阵亡的玩家
+	var foxlab_killed_by_container = _retry_wave.get_node_or_null("Menu/KilledByContainer")
+	if foxlab_killed_by_container != null:
+		foxlab_killed_by_container.player_index = player.player_index
 	._on_player_died(player, args)
 
 func _on_player_health_updated(player, current_val: int, max_val: int) -> void :

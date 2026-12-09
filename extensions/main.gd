@@ -942,11 +942,51 @@ func _on_foxlab_disguise_enemy_tree_exiting(enemy, original_texture, collision_d
 	enemy._hitbox.scale -= hitbox_delta
 	enemy.disconnect("tree_exiting", self, "_on_foxlab_disguise_enemy_tree_exiting")
 
+func foxlab_display_killed_by_popup(player) -> void :
+	var foxlab_popup_layer = CanvasLayer.new()
+	foxlab_popup_layer.name = "FoxlabKilledByPopupLayer" + str(player.player_index)
+	foxlab_popup_layer.layer = 128
+	var foxlab_popup = load("res://ui/menus/pages/killed_by_container.tscn").instance()
+	foxlab_popup.name = "FoxlabKilledByPopup" + str(player.player_index)
+	foxlab_popup.player_index = player.player_index
+	var foxlab_life_bar = _players_ui[player.player_index].life_bar
+	var foxlab_life_rect = foxlab_life_bar.get_global_rect()
+	var foxlab_xp_bar = _players_ui[player.player_index].xp_bar
+	var foxlab_xp_rect = foxlab_xp_bar.get_global_rect()
+	var foxlab_viewport_size = get_viewport().get_visible_rect().size
+	if foxlab_life_rect.position.x < foxlab_viewport_size.x / 2.0:
+		foxlab_popup.margin_left = 24.0
+		foxlab_popup.margin_right = 624.0
+	else:
+		foxlab_popup.margin_left = foxlab_viewport_size.x - 624.0
+		foxlab_popup.margin_right = foxlab_viewport_size.x - 24.0
+	if foxlab_life_rect.position.y < foxlab_viewport_size.y / 2.0:
+		foxlab_popup.margin_top = foxlab_life_rect.position.y
+		foxlab_popup.margin_bottom = foxlab_life_rect.position.y + 268.0
+	else:
+		foxlab_popup.margin_top = foxlab_xp_rect.end.y - 268.0
+		foxlab_popup.margin_bottom = foxlab_xp_rect.end.y
+	foxlab_set_mouse_ignore(foxlab_popup)
+	var foxlab_popup_timer = Timer.new()
+	foxlab_popup_timer.one_shot = true
+	foxlab_popup_timer.wait_time = 1.5
+	var _error_foxlab_popup_timer = foxlab_popup_timer.connect("timeout", foxlab_popup_layer, "queue_free")
+	foxlab_popup.add_child(foxlab_popup_timer)
+	foxlab_popup_layer.add_child(foxlab_popup)
+	add_child(foxlab_popup_layer)
+	foxlab_popup_timer.start()
+
+func foxlab_set_mouse_ignore(node) -> void :
+	if node is Control:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for foxlab_child in node.get_children():
+		foxlab_set_mouse_ignore(foxlab_child)
+
 ##############扩展################
 func _on_WaveTimer_timeout() -> void :
 	for player_index in range(RunData.get_player_count()):
 
-		# 先移除临时武器，避免排险者的异变会合入临时武器
+		# 先移除临时武器，避免排险者的觉醒会合入临时武器
 		_players[player_index].foxlab_remove_temp_weapon()
 
 		# 敌袭结束后获得道具；条目格式：[道具key, 个数, 诅咒标记]
@@ -1185,6 +1225,8 @@ func _on_player_died(player, args) -> void:
 		var source = args.from.source_spawner
 		if source is Reference and "foxlab_scene" in source:
 			RunData.foxlab_killed_by_textures[player.player_index] = args.from.sprite.texture
+	if RunData.is_coop_run:
+		foxlab_display_killed_by_popup(player)
 	# TODO(jona): vanilla bug
 	# 原版固定显示0号玩家，改为显示最后阵亡的玩家
 	var foxlab_killed_by_container = _retry_wave.get_node_or_null("Menu/KilledByContainer")

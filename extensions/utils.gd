@@ -729,6 +729,7 @@ func foxlab_get_primary_stat_level_up_map():
 		var level_up_value_map = foxlab_primary_stat_level_up_map[0]
 		var level_up_id_map = foxlab_primary_stat_level_up_map[1]
 		var primary_stats = Utils.foxlab_get_stats_in_container()[0]
+		Utils.foxlab_log("vanilla primary stat upgrades:")
 		for upgrade in ItemService.get_pool(0, ItemService.TierData.UPGRADES):
 			if upgrade.effects.size() == 1:
 				var effect = upgrade.effects[0]
@@ -737,6 +738,7 @@ func foxlab_get_primary_stat_level_up_map():
 						level_up_value_map[effect.key_hash] = effect.value
 						level_up_id_map[upgrade.upgrade_id_hash] = 1
 						Utils.foxlab_log(tr(upgrade.get_name_text()))
+		Utils.foxlab_log("primary stats that not in upgrades:")
 		for stat in primary_stats:
 			if not stat in level_up_value_map:
 				level_up_value_map[stat] = 1
@@ -794,6 +796,7 @@ func foxlab_get_stats_in_container():
 		if stats_container._primary_stats != null and stats_container._secondary_stats != null:
 			for container in [stats_container._primary_stats, stats_container._secondary_stats]:
 				foxlab_stats_in_container.append([])
+				Utils.foxlab_log("========")
 				var stats_added = {}
 				var stats = foxlab_stats_in_container.back()
 				for stat in container.get_children():
@@ -802,6 +805,7 @@ func foxlab_get_stats_in_container():
 						stats_added[stat.key_hash] = 1
 						Utils.foxlab_log(Keys.hash_to_string[stat.key_hash], " visible: ", stat.visible)
 		stats_container.queue_free()
+		Utils.foxlab_log("====order end====")
 	return foxlab_stats_in_container
 
 func foxlab_try_complete_tasks(player_index: int):
@@ -991,10 +995,9 @@ func foxlab_convert_remainder(stats: Array, player_index:int):
 		else:
 			RunData.remove_stat(stat_name, actual_stat_removed, player_index)
 
-# 不用 is BuilderTurret：解析期引用全局类会提前加载脚本链，且被扩展重绑定后判定失效；
-# projectiles_on_hit 成员为 builder_turret 独有，get() 对缺失成员返回 null 不会报错
+# 不用is BuilderTurret：解析期引用全局类会提前加载脚本链，且被扩展重绑定后判定失效
 func foxlab_is_builder_turret(node) -> bool:
-	return node != null and node.get("projectiles_on_hit") != null
+	return node != null and node.get("_init_stats_args_build") != null and node.get("_stats_every_x_shots") != null and node.get("projectiles_on_hit") != null
 
 func foxlab_resolve_explosion_source(from):
 	var source = from

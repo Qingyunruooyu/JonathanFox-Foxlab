@@ -51,6 +51,48 @@ var foxlab_is_horde_wave = null
 # 主角（current_character）不登记；数组为登记时的静态快照；供ItemService生成道具时，合并到主角
 var foxlab_extra_char_restrictions = [{}, {}, {}, {}]
 
+
+const FOXLAB_AURA_UNSAFE_EFFECT_IDS = {
+	"foxlab_alter_append": true,
+	"foxlab_apply_only": true,
+	"foxlab_destroy_weapons": true,
+	"foxlab_food_price": true,
+	"foxlab_get_item": true,
+	"foxlab_get_rand_character": true,
+	"foxlab_get_rand_weapon": true,
+	"foxlab_set_stat": true,
+	"foxlab_stat_recover": true,
+	"foxlab_stats_end_of_wave_after_wave": true,
+	"foxlab_swap_stats": true,
+	"foxlab_take_away": true,
+	"foxlab_convert_remainder": true,
+}
+
+var FOXLAB_AURA_BLACKLIST_EFFECT = {
+	Keys.map_size_hash:  true,
+	Keys.hp_start_wave_hash: true,
+	Keys.extra_item_in_crate_hash: true,
+	Keys.item_box_recycling_gains_hash: true,
+	Keys.dig_sites_hash: true,
+	Keys.level_upgrades_modifications_hash: true,
+	Keys.knockback_aura_hash: true,
+	Keys.extra_loot_aliens_hash: true,
+	Keys.starting_item_hash: true,
+	Keys.starting_weapon_hash: true,
+	Keys.cursed_starting_item_hash: true,
+	Keys.cursed_starting_weapon_hash: true,
+	Keys.next_level_xp_needed_hash: true,
+	Keys.guaranteed_shop_items_hash: true,
+	Keys.weapon_slot_upgrades_hash: true,
+	Keys.specific_items_price_hash: true,
+	Keys.effect_mutate_end_of_wave_hash: true,
+	Keys.effect_no_weapon_in_shop_hash: true,
+	Keys.upgrade_random_weapon_hash: true,
+	Keys.extra_starting_weapon_choices_hash: true,
+	Keys.effect_mixing_up_wave_hash: true,
+	Keys.burn_weapon_hash: true,
+}
+
 func foxlab_add_item_triggering_stat_gain_effects(item_data: ItemParentData, player_index: int) -> void :
 	var triggers_before: bool = _triggers_stat_gain_effects
 	if item_data is ItemData and not item_data is UpgradeData and not item_data is CharacterData and not item_data is ConsumableData:
@@ -626,50 +668,6 @@ func unapply_item_effects(item_data: ItemParentData, player_index: int) -> void 
 		_foxlab_unregister_extra_char(item_data, player_index)
 		_foxlab_backpack_char_effects_dirty[player_index] = true
 	.unapply_item_effects(item_data, player_index)
-
-const FOXLAB_AURA_UNSAFE_EFFECT_IDS = {
-	"foxlab_alter_append": true,
-	"foxlab_apply_only": true,
-	"foxlab_destroy_weapons": true,
-	"foxlab_food_price": true,
-	"foxlab_get_item": true,
-	"foxlab_get_rand_character": true,
-	"foxlab_get_rand_weapon": true,
-	"foxlab_set_stat": true,
-	"foxlab_stat_recover": true,
-	"foxlab_stats_end_of_wave_after_wave": true,
-	"foxlab_swap_stats": true,
-	"foxlab_take_away": true,
-	"foxlab_convert_remainder": true,
-}
-
-var FOXLAB_AURA_BLACKLIST_EFFECT = {
-	Keys.map_size_hash:  true,
-	Keys.hp_start_wave_hash: true,
-	Keys.extra_item_in_crate_hash: true,
-	Keys.item_box_recycling_gains_hash: true,
-	Keys.dig_sites_hash: true,
-	Keys.level_upgrades_modifications_hash: true,
-	Keys.knockback_aura_hash: true,
-	Keys.extra_loot_aliens_hash: true,
-	Keys.starting_item_hash: true,
-	Keys.starting_weapon_hash: true,
-	Keys.cursed_starting_item_hash: true,
-	Keys.cursed_starting_weapon_hash: true,
-	Keys.next_level_xp_needed_hash: true,
-	Keys.guaranteed_shop_items_hash: true,
-	Keys.weapon_slot_upgrades_hash: true,
-	Keys.specific_items_price_hash: true,
-	Keys.effect_mutate_end_of_wave_hash: true,
-	Keys.effect_no_weapon_in_shop_hash: true,
-	Keys.upgrade_random_weapon_hash: true,
-	Keys.extra_starting_weapon_choices_hash: true,
-	Keys.effect_mixing_up_wave_hash: true,
-	Keys.burn_weapon_hash: true,
-}
-
-
-
 
 func after_weapon_removed(weapon: WeaponData, player_index: int) -> void :
 	.after_weapon_removed(weapon, player_index)

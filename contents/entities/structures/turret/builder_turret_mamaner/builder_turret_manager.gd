@@ -14,6 +14,7 @@ var _entries: Dictionary = {}
 
 func foxlab_register(turret) -> void:
 	if not _entries.has(turret):
+		Utils.foxlab_log("register BuilderTurret: ", turret)
 		var entry = FoxlabTurretEntry.new()
 		_entries[turret] = entry
 		var animation_player = turret._animation_player

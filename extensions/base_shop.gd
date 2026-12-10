@@ -399,6 +399,7 @@ func _ready() -> void :
 			var weapon_to_keep:WeaponData = weapons[weapon_idx_to_keep]
 			for i in range(weapons.size()):
 				if i != weapon_idx_to_keep:
+					Utils.foxlab_log("[MECA] staff officer refund " + weapons[i].my_id + " +" + str(ItemService.get_meca_parts(weapons[i])) + " p" + str(player_index))
 					RunData.add_meca_parts(ItemService.get_meca_parts(weapons[i]), player_index)
 					RunData.remove_weapon(weapons[i], player_index)
 			_on_foxlab_weapon_gear_changed(player_index)

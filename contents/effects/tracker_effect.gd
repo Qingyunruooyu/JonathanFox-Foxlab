@@ -1,6 +1,6 @@
 extends  "res://mods-unpacked/JonathanFox-FoxLab/contents/effects/turret_effect.gd"
 
-var tracker = preload("res://mods-unpacked/JonathanFox-FoxLab/contents/entities/structures/turret/tracker/tracker.gd")
+var tracker = load("res://mods-unpacked/JonathanFox-FoxLab/contents/entities/structures/turret/tracker/tracker.gd")
 
 static func get_id() -> String:
 	return "foxlab_tracker"

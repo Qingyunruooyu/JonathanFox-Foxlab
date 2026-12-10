@@ -8,6 +8,8 @@ func apply(player_index: int) -> void:
 	if weapons_ref.empty():
 		return
 
+	Utils.foxlab_log("[MECA] destroy_weapons_effect, meca parts num: ", RunData.get_player_meca_parts(player_index), " p" , player_index)
+
 	var remained_weapon: WeaponData = Utils.get_rand_element(weapons_ref)
 	var new_cursed_weapon_min_factor = 0.0
 	var effects = []
@@ -27,6 +29,11 @@ func apply(player_index: int) -> void:
 	if has_meca_weapon:
 		dlc_meca = Utils.foxlab_get_dlc("primal_dread")
 	var meca_synthesis = has_meca_weapon and not curse_new_weapon
+
+	var meca_debug_weapons = []
+	for weapon in weapons_ref:
+		meca_debug_weapons.append(weapon.my_id + "(meca:" + str(weapon.is_meca) + ",curse:" + str(weapon.is_cursed) + ",parts:" + str(ItemService.get_meca_parts(weapon)) + ")")
+	Utils.foxlab_log("[MECA] destroy_weapons p", player_index, " synthesis=", meca_synthesis, " remained=", remained_weapon.my_id, " weapons=[", "\n".join(meca_debug_weapons), "]")
 
 	var remained_modular = []
 	if meca_synthesis and remained_weapon.is_meca and remained_weapon.tier < Tier.LEGENDARY:
@@ -52,6 +59,7 @@ func apply(player_index: int) -> void:
 
 	if not meca_synthesis:
 		for weapon in meca_weapons:
+			Utils.foxlab_log("[MECA] destroy refund ", weapon.my_id, " +", ItemService.get_meca_parts(weapon), " p", player_index)
 			RunData.add_meca_parts(ItemService.get_meca_parts(weapon), player_index)
 	RunData.remove_all_weapons(player_index)
 	if useless_weapon_num > 0:
@@ -91,10 +99,12 @@ func apply(player_index: int) -> void:
 		dlc_meca.set_meca_parts(remained_weapon, total_parts)
 		remained_weapon.meca_rank = max_rank
 		dlc_meca.apply_meca_power(remained_weapon, total_power)
+		Utils.foxlab_log("[MECA] destroy synth ", remained_weapon.my_id, " parts=", total_parts, " power=", total_power, " rank=", max_rank, " p", player_index)
 		adjusted_effects = remained_weapon.effects.duplicate()
 		for effect in remained_modular:
 			adjusted_effects.append(effect)
 	elif curse_new_weapon and remained_weapon.is_meca:
+		Utils.foxlab_log("[MECA] destroy strip ", remained_weapon.my_id, " parts dropped ", ItemService.get_meca_parts(remained_weapon), " p", player_index)
 		dlc_meca.apply_meca_power(remained_weapon, 0)
 		remained_weapon.meca_rank = 0
 		var stripped_effects = []
@@ -121,6 +131,7 @@ func apply(player_index: int) -> void:
 	RunData.add_weapon(remained_weapon, player_index)
 	RunData.emit_signal("foxlab_item_added", remained_weapon, 1, player_index)
 	SoundManager.play(preload("res://resources/sounds/metal_small_movement_03.wav"))
+	Utils.foxlab_log("[MECA] destroy_weapons_effect done, meca parts num: ", RunData.get_player_meca_parts(player_index), " p", player_index)
 
 func foxlab_modular_to_plain(effect):
 	var plain = Effect.new()

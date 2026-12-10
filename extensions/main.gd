@@ -873,6 +873,10 @@ func _foxlab_on_EntityBirth_body_entered(body: Node, birth) -> void :
 	if not (body is Player):
 		return
 
+	if body.dead or body.cleaning_up:
+		Utils.foxlab_log("skip spawning after cleaning up")
+		return
+
 	if not (birth.type == EntityType.ENEMY or birth.type == EntityType.BOSS):
 		return
 
@@ -1025,7 +1029,6 @@ func on_levelled_up(player_index: int) -> void :
 	if bonus_crate < 1:
 		return
 
-	# 1.2.0.0 can suppress upgrade generation, so the parent may not append a record.
 	if _upgrades_to_process[player_index].empty():
 		return
 	var upgrade = _upgrades_to_process[player_index].back()
@@ -1099,7 +1102,6 @@ func _on_enemy_died(enemy, args: Entity.DieArgs) -> void :
 				continue
 			var player = _players[player_index]
 			var dist_to_player = enemy.global_position.distance_squared_to(player.global_position)
-			# 地雷、Bonk狗的爆炸可以监测，爆炸炮塔不行，原版代码没为受击之后触发的爆炸设置from，缺省设置成了PlayerExplosion
 			if args.from is Pet or args.from is Structure:
 				dist_to_player = min(enemy.global_position.distance_squared_to(args.from.global_position), dist_to_player)
 			if dist_to_player <= pow(Utils.FOXLAB_BASE_NEARBY_KILL_DIST + WeaponService.sum_scaling_stat_values([[near_effect[0], near_effect[1]/100.0]], player_index), 2):

@@ -351,6 +351,10 @@ func foxlab_weapon_class_explode(cur_weapon: Weapon, weapon_data: WeaponData):
 					cur_weapon.effects.append(load(WeaponService.FOXLAB_WEAPON_CLASS_EXPLODE_EFFECT_RANGED))
 
 func foxlab_add_weapon(weapon: WeaponData):
+	if dead or cleaning_up:
+		Utils.foxlab_log("skip adding after cleaning up")
+		return
+	Utils.foxlab_log("add weapon during a wave: ", weapon, " name: ", weapon.my_id)
 	add_weapon(weapon, current_weapons.size())
 
 func foxlab_one_shot_on_dodge(args: TakeDamageArgs):
@@ -385,6 +389,7 @@ func foxlab_remove_temp_weapon():
 		for i in range(weapons.size() - 1, -1, -1):
 			if weapons[i] == temp_weapon:
 				RunData.remove_weapon_by_index(i, player_index)
+				Utils.foxlab_log("remove temp weapon: ", temp_weapon, " index: ", i)
 				break
 
 

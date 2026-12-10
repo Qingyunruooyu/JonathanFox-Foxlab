@@ -31,6 +31,7 @@ func apply(player_index: int) -> void:
 	try_generate(player_index)
 	var is_cursed:int = value != VALUE_BASE
 	var meta = RunData.get_foxlab_buddhas_hand_meta(player_index)[is_cursed]
+	Utils.foxlab_log("[BUDDHAS] apply p", player_index, " cursed=", is_cursed, " weapon=", meta.weapon.my_id, " weapon_id=", meta.weapon_id, " is_const=", meta.is_const_weapon, " item=", meta.item.my_id if meta.item != null else null, " extra_item_id=", meta.extra_item_id, " meca_choice=", meta.meca_choice)
 	if meta.weapon.is_meca:
 		var has_option = false
 		for e in meta.weapon.effects:

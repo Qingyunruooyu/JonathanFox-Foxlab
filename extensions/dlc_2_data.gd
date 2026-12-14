@@ -96,7 +96,7 @@ func _foxlab_init_mutation_rules() -> void:
 		Utils.foxlab_temp_stats_on_structure_crit_hash,
 		Utils.foxlab_weapon_class_explode_hash,
 	])
-	var boolean_keys = [
+	mutation_boolean_keys.append_array([
 		Utils.foxlab_add_xp_on_getting_gold_hash,
 		Utils.foxlab_assemble_tracker_on_hurt_hash,
 		Utils.foxlab_bounce_player_projectile_hash,
@@ -114,10 +114,12 @@ func _foxlab_init_mutation_rules() -> void:
 		Utils.foxlab_piercing_is_bounce_hash,
 		Utils.foxlab_remember_shop_items_hash,
 		Utils.foxlab_turret_target_hash,
-	]
-	mutation_boolean_keys.append_array(boolean_keys)
+	])
 	mutation_cumulative_explosion_keys.append(Utils.foxlab_explode_on_burn_hash)
-	mutation_saturating_chance_keys.append(Utils.foxlab_upgrade_locked_item_on_reroll_hash)
+	mutation_saturating_chance_keys.append_array([
+		Utils.foxlab_upgrade_locked_item_on_reroll_hash,
+		Keys.accuracy_hash,
+	])
 	mutation_saturating_chance_custom_keys.append(Utils.foxlab_landmines_on_death_chance_hash)
 	mutation_scaled_value2_keys.append(Utils.foxlab_heal_when_kill_nearby_hash)
 	var min_scale_entries = {

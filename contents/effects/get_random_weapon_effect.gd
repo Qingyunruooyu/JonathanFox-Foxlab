@@ -97,8 +97,9 @@ func _get_rand_weapon(player_index: int) -> WeaponData:
 	# chance to get the same weapon equiped
 	if _get_chance_success(CHANCE_EQUIPPED_WEAPON, luck_chance) and RunData.get_player_weapons_ref(player_index).size() > 0:
 		var ref_weapon = Utils.get_rand_element(RunData.get_player_weapons_ref(player_index))
-		weapon = ItemService.get_element(ItemService.get_weapons(), ref_weapon.my_id_hash).duplicate()
-	else:
+		if ref_weapon.can_be_looted:
+			weapon = ItemService.get_element(ItemService.get_weapons(), ref_weapon.my_id_hash).duplicate()
+	if weapon == null:
 		weapon = ItemService._get_rand_item_for_wave(RunData.current_wave, player_index, ItemService.TierData.WEAPONS, args)
 		# for debug
 		while not weapon is WeaponData:

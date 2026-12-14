@@ -44,6 +44,7 @@ const EXTENSION_SCRIPTS = [
 	"dlc_1_data.gd",
 	"dlc_2_data.gd",
 	"evil_mob.gd",
+	"brachiosaurus_foot.gd",
 	"weapon.gd",
 	"enemy.gd",
 	"railgun.gd",

@@ -855,7 +855,7 @@ func foxlab_on_enemy_type_change(delta: int, enemy: Node2D):
 		_foxlab_spawn_projectile_args.from_player_index = player_index
 		for i in projectiles_on_type_change[0]:
 			var direction = rand_range( - PI, PI)
-			if delta > 0 and not enemy is Boss: # 指向导致变化的敌人(BOSS不行，BOSS通过spawned激活的，此时BOSS的位置还未更新)
+			if delta > 0:
 				direction = (enemy.global_position - pos).angle()
 			elif auto_target_enemy:
 				var target = Utils.get_rand_element(_entity_spawner.get_all_enemies())
@@ -1148,12 +1148,6 @@ func _on_EntitySpawner_enemy_spawned(enemy) -> void :
 	if not enemy.pool_id in foxlab_enemy_summary:
 		foxlab_enemy_summary[enemy.pool_id] = 0
 
-	# entityspawner 不会给boss发respawned信号，所以在这里判断
-	if enemy is Boss:
-		if foxlab_enemy_summary[enemy.pool_id] == 0:
-			foxlab_on_enemy_type_change(1, enemy)
-		foxlab_enemy_summary[enemy.pool_id] += 1
-
 	if foxlab_should_check_extra_hit:
 		var hurtbox = enemy.get_node("Hurtbox")
 		var _err = hurtbox.connect("area_entered", self, "_on_foxlab_enemy_Hurtbox_entered", [enemy])
@@ -1161,11 +1155,9 @@ func _on_EntitySpawner_enemy_spawned(enemy) -> void :
 func _on_EntitySpawner_enemy_respawned(enemy) -> void :
 	._on_EntitySpawner_enemy_respawned(enemy)
 
-	# 如果给boss发了respawned，这里要屏蔽，避免多加（比如反应堆召唤的会发）
-	if not enemy is Boss:
-		if foxlab_enemy_summary[enemy.pool_id] == 0:
-			foxlab_on_enemy_type_change(1, enemy)
-		foxlab_enemy_summary[enemy.pool_id] += 1
+	if foxlab_enemy_summary[enemy.pool_id] == 0:
+		foxlab_on_enemy_type_change(1, enemy)
+	foxlab_enemy_summary[enemy.pool_id] += 1
 
 	if is_instance_valid(enemy.source_spawner) and enemy.source_spawner is Enemy and not enemy._is_charmed:
 		_foxlab_enemy_interact(enemy)

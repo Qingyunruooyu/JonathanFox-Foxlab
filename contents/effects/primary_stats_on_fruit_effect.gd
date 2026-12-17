@@ -10,6 +10,9 @@ func apply_effects_core(player_index: int, call_func: String):
 	effect.storage_method = StorageMethod.KEY_VALUE
 	effect.value2 = value
 	for stat in level_up_map.keys():
+		var stat_data = ItemService.get_stat(stat)
+		if stat_data.has_negative_color_override:
+			continue
 		effect.key = Keys.hash_to_string[stat]
 		effect.key_hash = stat
 		effect.value = level_up_map[effect.key_hash]

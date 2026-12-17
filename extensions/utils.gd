@@ -707,19 +707,31 @@ func foxlab_is_weapon_bound_effect(effect) -> bool:
 		or effect.get_id() in foxlab_weapon_bound_effect_ids\
 		or effect.text_key.to_upper() in foxlab_weapon_bound_text_keys
 
-# 弹射/穿透暴击、每X次投射物修改（标枪）仅远战武器有效
-func foxlab_is_useless_weapon_effect(effect, weapon) -> bool:
+func foxlab_has_projectiles_on_hit(weapon) -> bool:
+	for effect in weapon.effects:
+		if effect is ProjectilesOnHitEffect:
+			return true
+	return false
+
+func foxlab_is_useless_weapon_effect(effect, weapon, has_projectiles_on_hit = null) -> bool:
 	if foxlab_is_weapon_bound_effect(effect):
 		return true
 	if weapon.type != WeaponData.Type.MELEE:
 		return false
-	return effect.key_hash == Keys.modify_every_x_projectile_hash\
-		or effect.key_hash == Keys.bounce_on_crit_hash\
-		or effect.key_hash == Keys.pierce_on_crit_hash
+	if effect.key_hash == Keys.modify_every_x_projectile_hash:
+		return true
+	if effect.key_hash == Keys.bounce_on_crit_hash or effect.key_hash == Keys.pierce_on_crit_hash:
+		if has_projectiles_on_hit == null:
+			has_projectiles_on_hit = foxlab_has_projectiles_on_hit(weapon)
+		return not has_projectiles_on_hit
+	return false
 
 func foxlab_has_useful_weapon_effect(effects: Array, weapon) -> bool:
+	if effects.empty():
+		return false
+	var has_projectiles_on_hit = weapon.type == WeaponData.Type.MELEE and foxlab_has_projectiles_on_hit(weapon)
 	for effect in effects:
-		if not foxlab_is_useless_weapon_effect(effect, weapon):
+		if not foxlab_is_useless_weapon_effect(effect, weapon, has_projectiles_on_hit):
 			return true
 	return false
 

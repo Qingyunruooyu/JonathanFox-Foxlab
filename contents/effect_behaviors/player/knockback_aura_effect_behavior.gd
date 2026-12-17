@@ -5,7 +5,7 @@ export (AudioStreamSample) var sound_effect
 var enemies_in_aura= []
 
 onready var knockback_timer: Timer = $"%KnockbackTimer"
-onready var _hitbox: Hitbox = $"%Hitbox"
+onready var _hitbox = $"%Hitbox"
 onready var _animation_player: AnimationPlayer = $"%AnimationPlayer"
 
 

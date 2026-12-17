@@ -10,7 +10,7 @@ func apply(player_index: int) -> void:
 
 	Utils.foxlab_log("[MECA] destroy_weapons_effect, meca parts num: ", RunData.get_player_meca_parts(player_index), " p" , player_index)
 
-	var remained_weapon: WeaponData = Utils.get_rand_element(weapons_ref)
+	var remained_weapon = Utils.get_rand_element(weapons_ref)
 	var new_cursed_weapon_min_factor = 0.0
 	var effects = []
 	var curse_new_weapon = false

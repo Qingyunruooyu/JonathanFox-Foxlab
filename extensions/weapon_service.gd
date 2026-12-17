@@ -167,7 +167,7 @@ func foxlab_build_combined_every_x(player_index: int, effects: Array, matched, f
 			if sub_effect.key_hash == Keys.projectiles_hash:
 				nb_projectile_effect += sub_effect.value
 
-	var combined: RangedWeaponStats = init_ranged_stats(from_stats, player_index, false, args)
+	var combined = init_ranged_stats(from_stats, player_index, false, args)
 	combined.burning_data.from = from_node
 	combined.projectile_spread += nb_projectile_effect * 0.15
 
@@ -220,7 +220,7 @@ func init_stats_every_x_projectiles(base_stats, player_index: int, args) -> Dict
 				sub_effect.apply(player_index)
 				if sub_effect.key_hash == Keys.projectiles_hash:
 					nb_projectile_effect += sub_effect.value
-		var modified_stats: RangedWeaponStats = init_ranged_stats(base_stats, player_index, false, args)
+		var modified_stats = init_ranged_stats(base_stats, player_index, false, args)
 		modified_stats.projectile_spread += nb_projectile_effect * 0.15
 		stats_every_x_shots[x] = modified_stats
 		for effect in groups[x]:

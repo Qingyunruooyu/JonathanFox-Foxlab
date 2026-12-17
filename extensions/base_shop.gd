@@ -396,7 +396,7 @@ func _ready() -> void :
 		if RunData.get_player_effect_bool(Utils.foxlab_keep_random_weapon_hash, player_index) and RunData.get_player_weapons_ref(player_index).size() > 0:
 			var weapons = RunData.get_player_weapons(player_index)
 			var weapon_idx_to_keep = Utils.randi_range(0, weapons.size() - 1)
-			var weapon_to_keep:WeaponData = weapons[weapon_idx_to_keep]
+			var weapon_to_keep = weapons[weapon_idx_to_keep]
 			for i in range(weapons.size()):
 				if i != weapon_idx_to_keep:
 					Utils.foxlab_log("[MECA] staff officer refund " + weapons[i].my_id + " +" + str(ItemService.get_meca_parts(weapons[i])) + " p" + str(player_index))

@@ -494,9 +494,9 @@ func foxlab_gain_stat_every_killed_enemies_ready():
 
 # ref: func spawn_consumables(unit: Unit)，但是只要判定掉落消耗品，就会掉落箱子
 func foxlab_spawn_crate(unit) -> bool:
-	var consumable_to_spawn: ConsumableData = ItemService.get_consumable_to_drop(unit, 1.0)
+	var consumable_to_spawn = ItemService.get_consumable_to_drop(unit, 1.0)
 	if consumable_to_spawn != null and consumable_to_spawn.my_id_hash in [Keys.consumable_item_box_hash, Keys.consumable_legendary_item_box_hash]:
-		var consumable: Consumable = get_node_from_pool(_consumable_pool_id, _consumables_container)
+		var consumable = get_node_from_pool(_consumable_pool_id, _consumables_container)
 		if consumable == null:
 			consumable = consumable_scene.instance()
 			_consumables_container.call_deferred("add_child", consumable)
@@ -522,7 +522,7 @@ func foxlab_spawn_seed(unit, player_index: int):
 		return
 	timer.start()
 
-	var consumable_to_spawn: ConsumableData = ItemService.foxlab_seed_data.duplicate()
+	var consumable_to_spawn = ItemService.foxlab_seed_data.duplicate()
 	var effects = []
 	for effect in consumable_to_spawn.effects:
 		if effect.get_id() == "foxlab_seed":
@@ -531,7 +531,7 @@ func foxlab_spawn_seed(unit, player_index: int):
 			effects.append(effect)
 	consumable_to_spawn.effects = effects
 
-	var consumable: Consumable = get_node_from_pool(_consumable_pool_id, _consumables_container)
+	var consumable = get_node_from_pool(_consumable_pool_id, _consumables_container)
 	if consumable == null:
 		consumable = consumable_scene.instance()
 		_consumables_container.call_deferred("add_child", consumable)

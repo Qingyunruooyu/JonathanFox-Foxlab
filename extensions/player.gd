@@ -384,7 +384,7 @@ func foxlab_one_shot_on_dodge(args):
 # （若武器已中途破裂，players_data中已无该实例，此处自然跳过）
 func foxlab_remove_temp_weapon():
 	while not foxlab_temp_weapons.empty():
-		var temp_weapon: WeaponData = foxlab_temp_weapons.pop_back()
+		var temp_weapon = foxlab_temp_weapons.pop_back()
 		var weapons = RunData.get_player_weapons_ref(player_index)
 		for i in range(weapons.size() - 1, -1, -1):
 			if weapons[i] == temp_weapon:
@@ -396,7 +396,7 @@ func foxlab_remove_temp_weapon():
 # 添加临时武器：正常走RunData.add_weapon进players_data（破裂等逻辑由原版处理），
 # 记录到foxlab_temp_weapons，敌袭结束_clean_up时从players_data移除
 func foxlab_add_temp_weapon(weapon) -> void :
-	var new_weapon: WeaponData = RunData.add_weapon(weapon, player_index)
+	var new_weapon = RunData.add_weapon(weapon, player_index)
 	foxlab_temp_weapons.append(new_weapon)
 	RunData.emit_signal("foxlab_weapon_added", new_weapon, player_index)
 

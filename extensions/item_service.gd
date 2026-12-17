@@ -33,16 +33,16 @@ func foxlab_clear_merged_char_cache() -> void:
 		_foxlab_merged_chars_dirty[i] = true
 
 func _foxlab_get_merged_character(player_index: int) :
-	var orig: CharacterData = RunData.players_data[player_index].current_character
+	var orig = RunData.players_data[player_index].current_character
 	if orig == null:
 		return null
 	if not _foxlab_merged_chars_dirty[player_index] and _foxlab_merged_char_sources[player_index] == orig:
 		return _foxlab_merged_chars[player_index]
 
 	var restrictions: Dictionary = RunData.foxlab_extra_char_restrictions[player_index]
-	var merged: CharacterData = orig
+	var merged = orig
 	if not restrictions.empty():
-		var candidate: CharacterData = orig.duplicate()
+		var candidate = orig.duplicate()
 		var changed: bool = false
 		if _foxlab_restrictions_have_data(restrictions, "wanted_tags"):
 			candidate.wanted_tags = _foxlab_union_unique(orig.wanted_tags, restrictions, "wanted_tags")

@@ -650,7 +650,7 @@ func resume_from_state(state: Dictionary) -> void :
 ######### 次要角色限制登记 ############
 func get_player_character(player_index: int) :
 	if player_index >= 0 and player_index < players_data.size():
-		var merged_character: CharacterData = ItemService._foxlab_get_merged_character(player_index)
+		var merged_character = ItemService._foxlab_get_merged_character(player_index)
 		if merged_character != null:
 			return merged_character
 	return .get_player_character(player_index)

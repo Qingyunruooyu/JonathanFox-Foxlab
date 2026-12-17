@@ -1,7 +1,7 @@
 extends "res://ui/menus/shop/tags_container.gd"
 
 
-func set_tags_text(item_data: ItemParentData, player_index: int) -> void :
+func set_tags_text(item_data, player_index: int) -> void :
 	if item_data.my_id_hash == Utils.item_foxlab_uv_lamp_hash:
 		.set_tags_text(item_data, player_index)
 		for panel in tag_panels:

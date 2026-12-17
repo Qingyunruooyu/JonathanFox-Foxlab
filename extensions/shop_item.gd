@@ -17,7 +17,7 @@ func foxlab_pause_ban_blocked() -> bool :
 
 ## 扩展 ##
 
-func set_shop_item(p_item_data: ItemParentData, p_wave_value: int = RunData.current_wave)->void :
+func set_shop_item(p_item_data, p_wave_value: int = RunData.current_wave)->void :
 	var grafted = Utils.foxlab_graft_buddhas_hand_display(p_item_data, player_index)
 	if grafted != null:
 		p_item_data = grafted

@@ -25,10 +25,10 @@ func _get_transform_chance(player_index: int) -> float:
 	var pity = RunData.get_player_effect(Utils.foxlab_transform_pity_hash, player_index)
 	return clamp(armor * value2 + pity, MIN_TRANSFORM_CHANCE, 100)
 
-func _can_character_be_modified(character: CharacterData) -> bool:
+func _can_character_be_modified(character) -> bool:
 	return (character.resource_path.begins_with("res://items/") or character.resource_path.begins_with("res://dlcs/"))
 
-func _update_character_bg(character: CharacterData) -> CharacterData:
+func _update_character_bg(character) :
 	var diff_info = ProgressData.get_character_difficulty_info(character.my_id_hash, RunData.current_zone)
 	var new_item = character.duplicate()
 	if diff_info.max_difficulty_beaten.difficulty_value < 0:
@@ -256,7 +256,7 @@ func get_args(player_index: int) -> Array:
 	var meta = RunData.get_foxlab_mask_meta(player_index)[is_cursed]
 	return [str(meta.chars.size()),meta.names, str(stepify(_get_transform_chance(player_index), 0.01)), tr(key.to_upper())]
 
-func _get_convert_stat_result(character: CharacterData, convert_stat_dict:Dictionary):
+func _get_convert_stat_result(character, convert_stat_dict:Dictionary):
 	if not character.my_id_hash in convert_stat_dict:
 		for effect in character.effects:
 			if effect is ConvertStatEffect and not effect.custom_key.begins_with("fox"):
@@ -264,7 +264,7 @@ func _get_convert_stat_result(character: CharacterData, convert_stat_dict:Dictio
 				return
 		convert_stat_dict[character.my_id_hash] = 0
 
-func _are_chars_compatible(player_index: int, candidate: CharacterData, chars_data: Array) -> bool:
+func _are_chars_compatible(player_index: int, candidate, chars_data: Array) -> bool:
 	var convert_stat_dict = RunData.get_player_effect(Utils.foxlab_faceless_convert_stat_characters_hash, 0)
 	var player_character = RunData.get_player_character(player_index)
 	_get_convert_stat_result(player_character, convert_stat_dict)
@@ -312,7 +312,7 @@ func _get_fresh_characters(allowed: Array, recent: Array, start: int) -> Array:
 			fresh.append(character)
 	return fresh
 
-func _get_one_character(player_index: int, chars_id: Array, chars_data: Array) -> CharacterData:
+func _get_one_character(player_index: int, chars_id: Array, chars_data: Array) :
 	var pool = ItemService.get_foxlab_transform_characters()
 	var allowed = []
 	for character in pool:

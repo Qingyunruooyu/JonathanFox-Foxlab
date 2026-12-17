@@ -523,7 +523,7 @@ func foxlab_pickup_random_bosses() -> Array:
 	repeating_group.wave_units_data = units
 	return [opening_group, repeating_group]
 
-func foxlab_create_boss_wave_unit(scene: PackedScene, chance: float) -> WaveUnitData:
+func foxlab_create_boss_wave_unit(scene: PackedScene, chance: float) :
 	var wave_unit_data = WaveUnitData.new()
 	wave_unit_data.type = EntityType.BOSS
 	wave_unit_data.spawn_chance = chance
@@ -757,7 +757,7 @@ func foxlab_get_primary_stat_level_up_map():
 				Utils.foxlab_log(tr(Keys.hash_to_string[stat].to_upper()))
 	return foxlab_primary_stat_level_up_map
 
-func foxlab_is_vanilla_upgrade(upgrade_data:UpgradeData):
+func foxlab_is_vanilla_upgrade(upgrade_data):
 	return upgrade_data.effects.size() == 1 and (upgrade_data.upgrade_id_hash in Utils.foxlab_get_primary_stat_level_up_map()[1] or\
 			upgrade_data.upgrade_id_hash == ItemService.weapon_slot_upgrade_data.upgrade_id_hash)
 
@@ -860,7 +860,7 @@ func foxlab_fit_item_icon_scale(texture: Texture, base_scale: float = 0.5) -> Ve
 		scale_factor = base_scale * standard_icon_size.x / max(texture_size.x, texture_size.y)
 	return Vector2(scale_factor, scale_factor)
 
-func foxlab_is_sellable_item(item_data: ItemData)->bool:
+func foxlab_is_sellable_item(item_data)->bool:
 	return item_data.can_be_looted and not item_data is CharacterData
 
 func foxlab_shopaholic_get_items_to_lose(player_index: int, count: int) -> Array:

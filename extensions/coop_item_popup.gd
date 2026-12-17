@@ -1,6 +1,6 @@
 extends "res://ui/menus/shop/coop_item_popup.gd"
 
-func show_shop_hints(p_shop_item: ShopItem) -> void :
+func show_shop_hints(p_shop_item) -> void :
 	.show_shop_hints(p_shop_item)
 	if _coop_steal_hint.visible:
 		if _coop_unlock_hint.visible or _coop_lock_hint.visible:

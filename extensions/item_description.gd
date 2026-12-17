@@ -23,7 +23,7 @@ func get_effects():
 		return _effects_scrolled
 	return _effects
 
-func set_item(item_data: ItemParentData, player_index: int, item_count: int = 1)->void :
+func set_item(item_data, player_index: int, item_count: int = 1)->void :
 	foxlab_item_is_special_upgrade = item_data is UpgradeData and not Utils.foxlab_is_vanilla_upgrade(item_data)
 	if foxlab_item_is_special_upgrade:
 		item_data = item_data.get_meta("foxlab_item", item_data)

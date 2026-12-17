@@ -7,7 +7,7 @@ func foxlab_register_builder_turret(entity) -> void:
 		_main.foxlab_get_builder_turret_manager().foxlab_register(entity)
 
 ##### 扩展 #####
-func on_group_spawn_timing_reached(group_data: WaveGroupData) -> void :
+func on_group_spawn_timing_reached(group_data) -> void :
 	if group_data.is_neutral:
 		for player_index in RunData.get_player_count():
 			if RunData.get_player_effect_bool(Utils.foxlab_no_trees_hash, player_index):
@@ -23,7 +23,7 @@ func get_nb_bosses_and_elites_alive() -> int:
 				boss_num += 1
 	return boss_num
 
-func spawn_entity(scene: PackedScene, args: SpawnEntityArgs, data: Resource = null, source = null, charmed_by: int = - 1) -> KinematicBody2D:
+func spawn_entity(scene: PackedScene, args, data: Resource = null, source = null, charmed_by: int = - 1) -> KinematicBody2D:
 	if args.type == EntityType.ENEMY or args.type == EntityType.BOSS:
 		if not scene.get_instance_id() in ItemService.foxlab_enemy_seed_effect_map:
 			var effect = load("res://mods-unpacked/JonathanFox-FoxLab/contents/consumables/seed/seed_effect.gd").new()

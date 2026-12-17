@@ -65,7 +65,7 @@ func set_data(data: Resource) -> void :
 	.set_data(updated_data)
 	reload_data()
 
-func _foxlab_on_tracking_enemy_died(target: Node, _args: Entity.DieArgs) -> void :
+func _foxlab_on_tracking_enemy_died(target: Node, _args) -> void :
 	if target.is_connected("died", self, "_foxlab_on_tracking_enemy_died"):
 		target.disconnect("died", self, "_foxlab_on_tracking_enemy_died")
 	if target.is_connected("charmed", self, "_foxlab_on_tracking_enemy_charmed"):
@@ -77,11 +77,11 @@ func _foxlab_on_tracking_enemy_charmed(target: Node):
 	_foxlab_on_tracking_enemy_died(target, Utils.default_die_args)
 
 # 召回前不会锁定敌人
-func _foxlab_on_cur_player_took_damage(_enemy, _value: int, _knockback_direction: Vector2, _is_crit: bool, _is_dodge: bool, _is_protected: bool, _armor_did_something: bool, _args: TakeDamageArgs, _hit_type: int, _is_one_shot: bool) -> void :
+func _foxlab_on_cur_player_took_damage(_enemy, _value: int, _knockback_direction: Vector2, _is_crit: bool, _is_dodge: bool, _is_protected: bool, _armor_did_something: bool, _args, _hit_type: int, _is_one_shot: bool) -> void :
 	if _value > 0 and _foxlab_is_idle():
 		_foxlab_in_assembling = true
 
-func _foxlab_on_cur_player_died(_player, _args: Entity.DieArgs) -> void :
+func _foxlab_on_cur_player_died(_player, _args) -> void :
 	assert(_player == _foxlab_current_player)
 	if _foxlab_current_player.is_connected("took_damage", self, "_foxlab_on_cur_player_took_damage"):
 		_foxlab_current_player.disconnect("took_damage", self, "_foxlab_on_cur_player_took_damage")

@@ -17,7 +17,7 @@ func foxlab_need_pin(elements: Array) -> bool:
 
 ######## 扩展 ######
 
-func _sort_inventory(index: int = - 10, _inventory: Inventory = null):
+func _sort_inventory(index: int = - 10, _inventory = null):
 	._sort_inventory(index, _inventory)
 	var elements = inventory_to_sort.get_children()
 	if (RunData.is_coop_run or elements.size() > inventory_to_sort.columns) and foxlab_need_pin(elements):

@@ -24,7 +24,7 @@ func _ready():
 		button.connect("mouse_exited", self, "on_foxlab_upgrade_left")
 	set_process(false)
 
-func set_upgrade(p_upgrade_data: UpgradeData, player_index: int) -> void :
+func set_upgrade(p_upgrade_data, player_index: int) -> void :
 	.set_upgrade(p_upgrade_data, player_index)
 	_foxlab_hide_effects = RunData.is_coop_run and not Utils.foxlab_is_vanilla_upgrade(p_upgrade_data)
 	if _foxlab_hide_effects:

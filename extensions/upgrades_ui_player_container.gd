@@ -4,7 +4,7 @@ onready var _foxlab_item_popup = get_node_or_null("%ItemPopup") if RunData.is_co
 
 var foxlab_current_ui = null
 
-func on_foxlab_upgrade_hovered(upgrade_data: UpgradeData, control: Control):
+func on_foxlab_upgrade_hovered(upgrade_data, control: Control):
 	foxlab_current_ui = control
 	if not Utils.foxlab_is_vanilla_upgrade(upgrade_data):
 		_foxlab_item_popup.display_item_data(upgrade_data.get_meta("foxlab_item", upgrade_data), control._upgrade_description._name)
@@ -24,7 +24,7 @@ func on_foxlab_item_left():
 	_foxlab_item_popup.hide()
 
 ## 扩展 ##
-func show_item(item_data: ItemParentData) -> void :
+func show_item(item_data) -> void :
 	var grafted = Utils.foxlab_graft_buddhas_hand_display(item_data, player_index)
 	.show_item(grafted if grafted != null else item_data)
 	if _item_data != null and _item_data.is_meca and not _needs_meca_effect_choice():

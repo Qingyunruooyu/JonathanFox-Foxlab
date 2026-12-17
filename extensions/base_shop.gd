@@ -19,7 +19,7 @@ func foxlab_switch_turret_item(old_level: int, new_level: int, p_player_index: i
 	var new_item = ItemService.foxlab_get_builder_turret_at_level(new_level, p_player_index)
 	RunData.foxlab_add_item_triggering_stat_gain_effects(new_item, p_player_index)
 
-func foxlab_modify_weapon_upgrade(weapon: WeaponData):
+func foxlab_modify_weapon_upgrade(weapon):
 	assert(weapon.upgrades_into != null)
 	var has_extra_effects = false
 	for effect in weapon.effects:
@@ -114,7 +114,7 @@ func _on_foxlab_weapon_gear_changed(player_index):
 	var weapons = RunData.get_player_weapons_ref(player_index)
 	player_gear_container.call_deferred("set_weapons_data", weapons)
 
-func _on_foxlab_item_pin_button_pressed(weapon_data: WeaponData, player_index: int) -> void :
+func _on_foxlab_item_pin_button_pressed(weapon_data, player_index: int) -> void :
 	var inventory = _get_gear_container(player_index).weapons_container._elements
 	var target_element = null
 	for element in inventory.get_children():
@@ -130,7 +130,7 @@ func _on_foxlab_item_pin_button_pressed(weapon_data: WeaponData, player_index: i
 		foxlab_pinned_weapon_element[player_index] = target_element
 	_on_item_cancel_button_pressed(weapon_data, player_index)
 
-func foxlab_pin_weapon(weapon_data: WeaponData, player_index: int) -> void :
+func foxlab_pin_weapon(weapon_data, player_index: int) -> void :
 	var element = foxlab_pinned_weapon_element[player_index]
 	if element:
 		# 名字相同但是不是同一把武器
@@ -299,7 +299,7 @@ func _foxlab_get_vanilla_copy(item_data):
 		return ItemService.foxlab_get_weapon_from_weapon_id(item_data.weapon_id_hash, item_data.tier)
 	return ItemService.get_item_from_id(item_data.my_id_hash)
 
-func _foxlab_meca_pair_score(weapon: WeaponData, player_index: int) -> int:
+func _foxlab_meca_pair_score(weapon, player_index: int) -> int:
 	var merged_character = ItemService._foxlab_get_merged_character(player_index)
 	var is_structure_weapon = EntityService.is_weapon_spawning_structure(weapon)
 	var score = 0
@@ -411,7 +411,7 @@ func _ready() -> void :
 	RunData.get_player_effects(0)[Utils.foxlab_shop_effects_checked_hash] = 1
 	Utils.foxlab_log("foxlab_shop_effects_checked: set true")
 
-func _combine_weapon(weapon_data: WeaponData, player_index: int, is_upgrade: bool) -> void :
+func _combine_weapon(weapon_data, player_index: int, is_upgrade: bool) -> void :
 	foxlab_pin_weapon(weapon_data, player_index)
 	foxlab_modify_weapon_upgrade(weapon_data)
 	._combine_weapon(weapon_data, player_index, is_upgrade)
@@ -420,7 +420,7 @@ func _combine_weapon(weapon_data: WeaponData, player_index: int, is_upgrade: boo
 		entry[0].set(entry[1], true)
 		foxlab_temp_deflavored[player_index] = null
 
-func on_shop_item_stolen(shop_item: ShopItem, player_index: int) -> void :
+func on_shop_item_stolen(shop_item, player_index: int) -> void :
 	if _item_steals[player_index] > 0:
 		var extra_enemies = RunData.get_player_effect(Utils.foxlab_item_steal_warmhole_spawn_hash, player_index)
 		if extra_enemies > 0:
@@ -435,7 +435,7 @@ func on_shop_item_stolen(shop_item: ShopItem, player_index: int) -> void :
 				effect_items.push_back([Utils.foxlab_extra_enemies_hash, extra_enemies])
 	.on_shop_item_stolen(shop_item, player_index)
 
-func on_shop_item_bought(shop_item: ShopItem, player_index: int) -> void :
+func on_shop_item_bought(shop_item, player_index: int) -> void :
 	foxlab_current_shop_item_pos[player_index][0] = shop_item._button.rect_global_position
 	foxlab_current_shop_item_pos[player_index][1] = shop_item._button.rect_size.x / 2.0
 
@@ -486,12 +486,12 @@ func on_shop_item_banned(shop_item, player_index: int) -> void :
 	foxlab_move_shop_tuple_to_front(shop_item, player_index)
 	.on_shop_item_banned(shop_item, player_index)
 
-func buy_weapon(item_data: WeaponData, player_index: int) -> void :
+func buy_weapon(item_data, player_index: int) -> void :
 	.buy_weapon(item_data, player_index)
 
 	foxlab_add_bonus_items(player_index)
 
-func buy_item(item_data: ItemData, player_index: int) -> void :
+func buy_item(item_data, player_index: int) -> void :
 	var prev_weapon_slot = RunData.get_player_effect(Keys.weapon_slot_hash, player_index)
 	var prev_hourglass = RunData.get_player_effect(Keys.item_hourglass_hash, player_index)
 
@@ -577,12 +577,12 @@ func _on_tree_exited() -> void :
 				break
 			RunData.remove_item(item, player_index)
 
-func _on_shop_item_focused(shop_item: ShopItem, player_index: int) -> void :
+func _on_shop_item_focused(shop_item, player_index: int) -> void :
 	._on_shop_item_focused(shop_item, player_index)
 	if not RunData.is_coop_run and shop_item.active and UIService.current_device != CoopService.PlayerType.KEYBOARD_AND_MOUSE:
 		show_shop_item_tags(shop_item)
 
-func _on_shop_item_unfocused(shop_item: ShopItem, player_index: int) -> void :
+func _on_shop_item_unfocused(shop_item, player_index: int) -> void :
 	._on_shop_item_unfocused(shop_item, player_index)
 	hide_tags(shop_item)
 

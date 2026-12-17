@@ -324,7 +324,7 @@ func foxlab_process_lost_hp() -> void :
 				_attract_nearby_consumables()
 		emit_signal("health_updated", self, current_stats.health, max_stats.health)
 
-func foxlab_add_weapon_particle(cur_weapon: Weapon):
+func foxlab_add_weapon_particle(cur_weapon):
 	if not cur_weapon.muzzle.get_children().empty():
 		return
 
@@ -341,7 +341,7 @@ func foxlab_add_weapon_particle(cur_weapon: Weapon):
 			return
 
 
-func foxlab_weapon_class_explode(cur_weapon: Weapon, weapon_data: WeaponData):
+func foxlab_weapon_class_explode(cur_weapon, weapon_data):
 	for set_id in RunData.get_player_effect(Utils.foxlab_weapon_class_explode_hash, player_index):
 		for set in cur_weapon.weapon_sets:
 			if set.my_id_hash == set_id:
@@ -350,14 +350,14 @@ func foxlab_weapon_class_explode(cur_weapon: Weapon, weapon_data: WeaponData):
 				else:
 					cur_weapon.effects.append(load(WeaponService.FOXLAB_WEAPON_CLASS_EXPLODE_EFFECT_RANGED))
 
-func foxlab_add_weapon(weapon: WeaponData):
+func foxlab_add_weapon(weapon):
 	if dead or cleaning_up:
 		Utils.foxlab_log("skip adding after cleaning up")
 		return
 	Utils.foxlab_log("add weapon during a wave: ", weapon, " name: ", weapon.my_id)
 	add_weapon(weapon, current_weapons.size())
 
-func foxlab_one_shot_on_dodge(args: TakeDamageArgs):
+func foxlab_one_shot_on_dodge(args):
 	var one_shot_effects = RunData.get_player_effect(Utils.foxlab_one_shot_on_dodge_hash, player_index)
 	if not one_shot_effects.empty() and args.hitbox != null and is_instance_valid(args.hitbox.from):
 		var enemy = args.hitbox.from
@@ -395,12 +395,12 @@ func foxlab_remove_temp_weapon():
 
 # 添加临时武器：正常走RunData.add_weapon进players_data（破裂等逻辑由原版处理），
 # 记录到foxlab_temp_weapons，敌袭结束_clean_up时从players_data移除
-func foxlab_add_temp_weapon(weapon: WeaponData) -> void :
+func foxlab_add_temp_weapon(weapon) -> void :
 	var new_weapon: WeaponData = RunData.add_weapon(weapon, player_index)
 	foxlab_temp_weapons.append(new_weapon)
 	RunData.emit_signal("foxlab_weapon_added", new_weapon, player_index)
 
-func foxlab_is_enemy_damage(args: TakeDamageArgs) -> bool:
+func foxlab_is_enemy_damage(args) -> bool:
 	if args.hitbox != null:
 		# from为null=攻击者节点已释放（受击入口对失效hitbox.from置null），视为敌方；
 		# 排除己方来源的hitbox（自己的武器/炮塔/宠物等，含毒奶叛变炮塔、teacher的炮塔打自己）
@@ -426,7 +426,7 @@ func die(args = Utils.default_die_args) -> void :
 	# 这里重置敌人cache使其生效。影响孔雀、芹菜茶、围巾等道具
 	EntityService.reset_cache()
 
-func add_weapon(weapon: WeaponData, pos: int) -> void :
+func add_weapon(weapon, pos: int) -> void :
 	.add_weapon(weapon, pos)
 	var cur_weapon = current_weapons.back()
 	foxlab_add_weapon_particle(cur_weapon)
@@ -456,7 +456,7 @@ func apply_items_effects() -> void :
 			shadow.visible = false
 			return
 
-func on_weapon_wanted_to_break(weapon: Weapon, gold_dropped: int) -> void :
+func on_weapon_wanted_to_break(weapon, gold_dropped: int) -> void :
 	var prev_weapons = current_weapons.size()
 	var weapon_data = RunData.get_player_weapons_ref(player_index)[weapon.weapon_pos]
 	.on_weapon_wanted_to_break(weapon, gold_dropped)
@@ -475,7 +475,7 @@ func on_weapon_wanted_to_break(weapon: Weapon, gold_dropped: int) -> void :
 				if Utils.get_chance_success(base_chance):
 					main.foxlab_get_item(get_item_on_break_effect[0], get_item_on_break_effect[1], player_index)
 
-func take_damage(value: int, args: TakeDamageArgs) -> Array:
+func take_damage(value: int, args) -> Array:
 	var ret = [ ]
 	if args.is_burning and RunData.get_player_effect_bool(Utils.foxlab_burning_proof_hash, player_index):
 		ret = [0, 0, false]
@@ -500,7 +500,7 @@ func take_damage(value: int, args: TakeDamageArgs) -> Array:
 			foxlab_manage_projectile_on_hit()
 	return ret
 
-func _on_ItemAttractArea_area_entered(item: Item) -> void:
+func _on_ItemAttractArea_area_entered(item) -> void:
 	._on_ItemAttractArea_area_entered(item)
 	if item is Consumable and item.consumable_data.my_id_hash == Utils.consumable_foxlab_seed_hash and\
 		item.attracted_by == null:
@@ -570,7 +570,7 @@ func update_player_stats(reset_current_health= false) -> void :
 # 玩家被Buff怪增强，原版boost()立即给当前生命加血、boost_ended()把当前生命钳制回新上限，
 # 会与update_player_stats的生命调整重复计算（boost多加一次，结束时多扣一次），
 # 改成统一由update_player_stats处理
-func boost(boost_args: BoostArgs) -> void :
+func boost(boost_args) -> void :
 	var prev_health: int = current_stats.health
 	.boost(boost_args)
 	current_stats.health = prev_health

@@ -18,7 +18,7 @@ func should_add_on_spawn() -> bool:
 	return Utils.foxlab_uv_lamp_present()
 
 
-func get_bonus_damage(_hitbox: Hitbox, _from_player_index: int) -> int:
+func get_bonus_damage(_hitbox, _from_player_index: int) -> int:
 	if not RunData.foxlab_exposed_enemies.has(_parent.enemy_id_hash):
 		return 0
 	var lamp_count: int = RunData.sum_all_player_effects(Utils.foxlab_uv_lamp_instance_hash)
@@ -26,7 +26,7 @@ func get_bonus_damage(_hitbox: Hitbox, _from_player_index: int) -> int:
 		return 0
 	return lamp_count * bonus_damage_taken_percent
 
-func on_hurt(_hitbox: Hitbox) -> void :
+func on_hurt(_hitbox) -> void :
 	if _parent.dead or not RunData.foxlab_exposed_enemies.has(_parent.enemy_id_hash):
 		return
 	if not _parent.is_playing_shoot_animation():

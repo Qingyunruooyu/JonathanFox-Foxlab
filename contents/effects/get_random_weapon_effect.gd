@@ -83,7 +83,7 @@ func get_args(player_index: int) -> Array:
 func _get_chance_success(base_chance: float, luck_chance: float)->bool:
 	return Utils.get_chance_success(min(MAX_BONUS_CHANCE, base_chance * luck_chance))
 
-func _get_rand_weapon(player_index: int) -> WeaponData:
+func _get_rand_weapon(player_index: int) :
 	var luck_chance:float = 1.0 + Utils.get_stat(key_hash, player_index) / 100.0
 	if RunData.current_wave > RunData.nb_of_waves:
 		luck_chance /= (1.0 + RunData.get_endless_factor())

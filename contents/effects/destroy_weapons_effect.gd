@@ -141,7 +141,7 @@ func foxlab_modular_to_plain(effect):
 	plain.effect_sign = effect.effect_sign
 	return plain
 
-func foxlab_merge_modular_effects(weapon: WeaponData) -> void:
+func foxlab_merge_modular_effects(weapon) -> void:
 	var modulars = []
 	for effect in weapon.effects:
 		if effect is ModularEffect:

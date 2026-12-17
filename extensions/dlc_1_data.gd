@@ -1,6 +1,6 @@
 extends "res://dlcs/dlc_1/dlc_1_data.gd"
 
-func foxlab_extra_curse_item(item_data: ItemParentData, _player_index: int, turn_randomization_off: bool, min_modifier: float, ret: ItemParentData):
+func foxlab_extra_curse_item(item_data, _player_index: int, turn_randomization_off: bool, min_modifier: float, ret):
 	var max_effect_modifier = ret.curse_factor
 	var new_effects = []
 	var effect_to_move = []
@@ -82,14 +82,14 @@ func foxlab_extra_curse_item(item_data: ItemParentData, _player_index: int, turn
 
 ######## 扩展 ######
 
-func curse_item(item_data: ItemParentData, player_index: int, turn_randomization_off: bool = false, min_modifier: float = 0.0) :
+func curse_item(item_data, player_index: int, turn_randomization_off: bool = false, min_modifier: float = 0.0) :
 	var already_cursed = item_data.is_cursed
 	var ret = .curse_item(item_data, player_index, turn_randomization_off, min_modifier)
 	if already_cursed or not ret.is_cursed:
 		return ret
 	return foxlab_extra_curse_item(item_data, player_index, turn_randomization_off, min_modifier, ret)
 
-func update_consumable_to_get(base_consumable_data: ConsumableData) -> ConsumableData:
+func update_consumable_to_get(base_consumable_data) :
 	if base_consumable_data != null and base_consumable_data.my_id_hash == Keys.consumable_fruit_hash:
 		var chance_poisoned = RunData.sum_all_player_effects(Keys.poisoned_fruit_hash)
 		if Utils.get_chance_success(chance_poisoned / 100.0):

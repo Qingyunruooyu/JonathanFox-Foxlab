@@ -17,7 +17,7 @@ func _ready() -> void :
 func should_add_on_spawn() -> bool:
 	return RunData.get_player_effect_bool(Utils.foxlab_knockback_aura_hash, _player_index)
 
-func on_death(_die_args: Entity.DieArgs) -> void :
+func on_death(_die_args) -> void :
 	knockback_timer.stop()
 
 

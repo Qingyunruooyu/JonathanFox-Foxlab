@@ -21,7 +21,7 @@ func foxlab_group_every_x_effects(player_index: int, weapon_effects: Array) -> D
 		groups[effect.value].append(effect)
 	return groups
 
-func foxlab_merge_burning_effects(args: WeaponServiceInitStatsArgs) -> WeaponServiceInitStatsArgs:
+func foxlab_merge_burning_effects(args) :
 	var first_index = -1
 	var extra_effects = []
 	for i in range(args.effects.size()):
@@ -82,7 +82,7 @@ func foxlab_add_weapon_effects_for_explosion(explosion: Node):
 				dst_hitbox.effects.append(effect)
 		dst_hitbox.set_knockback(src_hitbox.knockback_direction, src_hitbox.knockback_amount, src_hitbox.knockback_piercing)
 
-func foxlab_spawn_landmines_on_enemy_death_count(hitbox: Hitbox, was_burning: bool, player_index: int) -> int:
+func foxlab_spawn_landmines_on_enemy_death_count(hitbox, was_burning: bool, player_index: int) -> int:
 	var landmines_on_death_effects = RunData.get_player_effect(Utils.foxlab_landmines_on_death_chance_hash, player_index)
 	if landmines_on_death_effects.empty():
 		return 0
@@ -100,7 +100,7 @@ func foxlab_spawn_landmines_on_enemy_death_count(hitbox: Hitbox, was_burning: bo
 			landmine_count += 1
 	return landmine_count
 
-func foxlab_add_weapon_class_explode_stats(from_stats:WeaponStats, player_index: int, args:WeaponServiceInitStatsArgs) -> WeaponServiceInitStatsArgs:
+func foxlab_add_weapon_class_explode_stats(from_stats, player_index: int, args) :
 	if args.sets.empty():
 		return args
 	var explode_sets = RunData.get_player_effect(Utils.foxlab_weapon_class_explode_hash, player_index)
@@ -144,16 +144,16 @@ func foxlab_apply_scaling_stat_effects(extra_scaling_stat: Array, scaling_stats:
 			new_scaling_stats.push_back([scaling_stat_hash, scaling_stat_value])
 	return new_scaling_stats
 
-func foxlab_build_combined_every_x_stats(weapon, matched) -> RangedWeaponStats:
+func foxlab_build_combined_every_x_stats(weapon, matched) :
 	var args = WeaponServiceInitStatsArgs.new()
 	args.sets = weapon.weapon_sets
 	args.effects = weapon.effects
 	return foxlab_build_combined_every_x(weapon.player_index, weapon.effects, matched, weapon.stats, args, weapon)
 
-func foxlab_build_combined_every_x_turret_stats(turret, matched) -> RangedWeaponStats:
+func foxlab_build_combined_every_x_turret_stats(turret, matched) :
 	return foxlab_build_combined_every_x(turret.player_index, turret.effects, matched, turret.base_stats, turret.get("_init_stats_args_build"), turret)
 
-func foxlab_build_combined_every_x(player_index: int, effects: Array, matched, from_stats, args, from_node) -> RangedWeaponStats:
+func foxlab_build_combined_every_x(player_index: int, effects: Array, matched, from_stats, args, from_node) :
 	var groups = foxlab_group_every_x_effects(player_index, effects)
 	var matched_effects = []
 	for x in matched:
@@ -177,7 +177,7 @@ func foxlab_build_combined_every_x(player_index: int, effects: Array, matched, f
 	return combined
 
 ### 扩展 ###
-func init_base_stats(from_stats: WeaponStats, player_index: int, args: WeaponServiceInitStatsArgs = _init_stats_args_service, is_structure= false, is_special_spawn= false, is_pet= false) -> WeaponStats:
+func init_base_stats(from_stats, player_index: int, args = _init_stats_args_service, is_structure= false, is_special_spawn= false, is_pet= false) :
 	args = foxlab_merge_burning_effects(args)
 	args = foxlab_add_weapon_class_explode_stats(from_stats, player_index, args)
 	var new_stats = .init_base_stats(from_stats, player_index, args, is_structure, is_special_spawn, is_pet)
@@ -192,12 +192,12 @@ func init_base_stats(from_stats: WeaponStats, player_index: int, args: WeaponSer
 
 	return new_stats
 
-func init_melee_stats(from_stats: MeleeWeaponStats, player_index: int, args: WeaponServiceInitStatsArgs = _init_stats_args_service):
+func init_melee_stats(from_stats, player_index: int, args = _init_stats_args_service):
 	var new_stats = .init_melee_stats(from_stats, player_index, args)
 	new_stats.deal_dmg_on_return = from_stats.deal_dmg_on_return
 	return new_stats
 
-func _set_common_ranged_stats(new_stats: RangedWeaponStats, from_stats: RangedWeaponStats, player_index: int):
+func _set_common_ranged_stats(new_stats, from_stats, player_index: int):
 	._set_common_ranged_stats(new_stats, from_stats, player_index)
 	new_stats.increase_projectile_speed_with_range = from_stats.increase_projectile_speed_with_range
 
@@ -210,7 +210,7 @@ func _set_common_ranged_stats(new_stats: RangedWeaponStats, from_stats: RangedWe
 
 # 原版每个效果独立快照后按X直接覆盖字典：同X效果互相覆盖只剩一个，spread还跨效果累加泄漏；
 # 这里按X分组，同组sub_effects全部apply后一次快照，spread只计本组投射物增量
-func init_stats_every_x_projectiles(base_stats: WeaponStats, player_index: int, args: WeaponServiceInitStatsArgs) -> Dictionary:
+func init_stats_every_x_projectiles(base_stats, player_index: int, args) -> Dictionary:
 	var groups = foxlab_group_every_x_effects(player_index, args.effects)
 	var stats_every_x_shots = {}
 	for x in groups:
@@ -236,7 +236,7 @@ func set_projectile_effects(base_effects: Array, player_index: int = - 1) -> Arr
 				effect.key_hash = Keys.bounce_on_crit_hash
 	return .set_projectile_effects(base_effects, player_index)
 
-func explode(effect: ExplodingEffect, args: WeaponServiceExplodeArgs) -> Node:
+func explode(effect, args) -> Node:
 	var instance = .explode(effect, args)
 	var explosion_hitbox = instance._hitbox
 	explosion_hitbox.effects = [ ]
@@ -258,7 +258,7 @@ func manage_special_spawn_projectile(
 		call_deferred("foxlab_connect_signal_for_projectile", from, projectile)
 	return projectile
 
-func init_burning_data(base_burning_data: BurningData, player_index: int, is_structure: bool = false, is_pet: bool = false) -> BurningData:
+func init_burning_data(base_burning_data, player_index: int, is_structure: bool = false, is_pet: bool = false) :
 	var burning_scaling_stat_effects = RunData.get_player_effect(Utils.foxlab_burning_scaling_stats_hash, player_index)
 	if not burning_scaling_stat_effects.empty():
 		base_burning_data = base_burning_data.duplicate()

@@ -93,7 +93,7 @@ var FOXLAB_AURA_BLACKLIST_EFFECT = {
 	Keys.burn_weapon_hash: true,
 }
 
-func foxlab_add_item_triggering_stat_gain_effects(item_data: ItemParentData, player_index: int) -> void :
+func foxlab_add_item_triggering_stat_gain_effects(item_data, player_index: int) -> void :
 	var triggers_before: bool = _triggers_stat_gain_effects
 	if item_data is ItemData and not item_data is UpgradeData and not item_data is CharacterData and not item_data is ConsumableData:
 		_triggers_stat_gain_effects = true
@@ -102,7 +102,7 @@ func foxlab_add_item_triggering_stat_gain_effects(item_data: ItemParentData, pla
 	add_item(item_data, player_index)
 	_triggers_stat_gain_effects = triggers_before
 
-func foxlab_remember_item(item: ItemParentData, player_index: int):
+func foxlab_remember_item(item, player_index: int):
 	var previous_remembered:Array = get_player_effect(Utils.foxlab_previous_remembered_hash, player_index)
 	# Utils.foxlab_log("item: %s, cursed: %s" % [tr(item.name), item.is_cursed])
 	if item.my_id_hash in previous_remembered:
@@ -208,7 +208,7 @@ func foxlab_forget_item(player_index: int):
 			foxlab_pop_remembered_segment(weapon)
 		foxlab_broken_remembered_weapons[player_index].clear()
 
-func foxlab_adjust_weapon_effect(effect: Effect, weapon: WeaponData):
+func foxlab_adjust_weapon_effect(effect, weapon):
 	if effect is WeaponStackEffect: # stick
 		effect.weapon_stacked_name = weapon.name
 		effect.weapon_stacked_id = weapon.weapon_id
@@ -253,7 +253,7 @@ func foxlab_duplicate_effects_for_copy(item_data) -> Array:
 		duplicated.append(effect)
 	return duplicated
 
-func foxlab_get_effects_from_another_weapon(weapon: WeaponData, weapon_for_effect: WeaponData, is_const_effect: bool) -> Array:
+func foxlab_get_effects_from_another_weapon(weapon, weapon_for_effect, is_const_effect: bool) -> Array:
 	var begin_effect = load("res://mods-unpacked/JonathanFox-FoxLab/contents/effects/weapon_text_effect.gd").new()
 	begin_effect.key = Utils.foxlab_get_item_name_with_flavor(weapon_for_effect)
 	begin_effect.text_key = "EFFECT_FOXLAB_WEAPON_TEXT"
@@ -316,7 +316,7 @@ func foxlab_remove_item_by_index(index: int, player_index: int, apply_replacemen
 # 这是由于RunData.remove_item写得有问题，里面erase的item和unapply_item_effect的item可能不是同一个，只是序列化之后的结果相同
 # 同理，RunData.remove_weapon也有这个问题，erase的weapon和unapply_item_effect的weapon不一样
 # 比如只装备6个白扳手，存档退出游戏，然后重进游戏，乱序卖掉其中几个，回到主菜单再回到商店，卖掉所有的，很有可能进游戏之后还有炮塔
-func foxlab_remove_item_from_end(item_data: ItemData, player_index: int, apply_replacement: bool = true) -> void:
+func foxlab_remove_item_from_end(item_data, player_index: int, apply_replacement: bool = true) -> void:
 	var items = get_player_items_ref(player_index)
 	for i in range(items.size() - 1, -1, -1):
 		if item_data == items[i]:
@@ -425,11 +425,11 @@ func get_foxlab_backpack_char_effects(player_index: int):
 	_foxlab_backpack_char_effects_dirty[player_index] = false
 	return mark
 
-func _foxlab_register_extra_char(character: CharacterData, player_index: int) -> void:
+func _foxlab_register_extra_char(character, player_index: int) -> void:
 	_foxlab_register_extra_char_into(foxlab_extra_char_restrictions[player_index], character)
 	ItemService.foxlab_mark_merged_char_dirty(player_index)
 
-func _foxlab_unregister_extra_char(character: CharacterData, player_index: int) -> void:
+func _foxlab_unregister_extra_char(character, player_index: int) -> void:
 	var restrictions: Dictionary = foxlab_extra_char_restrictions[player_index]
 	var entry = restrictions.get(character.my_id_hash)
 	if entry == null:
@@ -439,7 +439,7 @@ func _foxlab_unregister_extra_char(character: CharacterData, player_index: int) 
 		restrictions.erase(character.my_id_hash)
 	ItemService.foxlab_mark_merged_char_dirty(player_index)
 
-func _foxlab_register_extra_char_into(restrictions: Dictionary, character: CharacterData) -> void:
+func _foxlab_register_extra_char_into(restrictions: Dictionary, character) -> void:
 	var in_endless: bool = current_wave >= nb_of_waves
 	if character.wanted_tags.empty() and character.banned_consumables.empty() and (in_endless or (character.banned_items.empty() and character.banned_item_groups.empty() and character.banned_upgrades.empty() and character.banned_meca_stats.empty())):
 		return
@@ -532,7 +532,7 @@ func on_wave_end() -> void :
 		if not get_player_effects(player_index)[Utils.foxlab_recovered_items_this_wave_hash].empty():
 			foxlab_push_recovered_marker(player_index)
 
-func on_wave_start(timer: WaveTimer) -> void :
+func on_wave_start(timer) -> void :
 	for player_index in get_player_count():
 		get_player_effects(player_index)[Utils.foxlab_recovered_items_this_wave_hash] = []
 	.on_wave_start(timer)
@@ -648,28 +648,28 @@ func resume_from_state(state: Dictionary) -> void :
 	foxlab_rebuild_extra_char_restrictions()
 
 ######### 次要角色限制登记 ############
-func get_player_character(player_index: int) -> CharacterData:
+func get_player_character(player_index: int) :
 	if player_index >= 0 and player_index < players_data.size():
 		var merged_character: CharacterData = ItemService._foxlab_get_merged_character(player_index)
 		if merged_character != null:
 			return merged_character
 	return .get_player_character(player_index)
 
-func apply_item_effects(item_data: ItemParentData, player_index: int) -> void :
+func apply_item_effects(item_data, player_index: int) -> void :
 	.apply_item_effects(item_data, player_index)
 	if item_data is CharacterData:
 		_foxlab_backpack_char_effects_dirty[player_index] = true
 		if item_data != players_data[player_index].current_character:
 			_foxlab_register_extra_char(item_data, player_index)
 
-func unapply_item_effects(item_data: ItemParentData, player_index: int) -> void :
+func unapply_item_effects(item_data, player_index: int) -> void :
 	_foxlab_try_recover_lost_item(item_data, player_index)
 	if item_data is CharacterData:
 		_foxlab_unregister_extra_char(item_data, player_index)
 		_foxlab_backpack_char_effects_dirty[player_index] = true
 	.unapply_item_effects(item_data, player_index)
 
-func after_weapon_removed(weapon: WeaponData, player_index: int) -> void :
+func after_weapon_removed(weapon, player_index: int) -> void :
 	.after_weapon_removed(weapon, player_index)
 	if not foxlab_remembered_weapons[player_index].empty():
 		foxlab_broken_remembered_weapons[player_index].push_back(weapon)

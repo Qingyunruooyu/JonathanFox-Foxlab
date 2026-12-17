@@ -93,7 +93,7 @@ func _on_foxlab_acid_timer_timeout() -> void :
 # 原版魅惑描边只装饰基础sprite（entity.gd _set_outlines），魅惑时需给根级Sprite补描边并记录原值供复原
 var _foxlab_charmed_outline_sprites: Array = []
 
-func _foxlab_convert_charmed_attack_behavior(p_attack_behavior: AttackBehavior, charm_material) -> void:
+func _foxlab_convert_charmed_attack_behavior(p_attack_behavior, charm_material) -> void:
 	if p_attack_behavior.custom_collision_layer == Utils.PET_PROJECTILES_BIT:
 		return
 	for effect_behavior in effect_behaviors.get_children():
@@ -207,13 +207,13 @@ func respawn() -> void :
 	if _foxlab_acid_timer != null:
 		_foxlab_acid_timer.stop()
 
-func register_attack_behavior(p_attack_behavior: AttackBehavior) -> void:
+func register_attack_behavior(p_attack_behavior) -> void:
 	.register_attack_behavior(p_attack_behavior)
 	if not _is_charmed or not (p_attack_behavior is ShootingAttackBehavior):
 		return
 	_foxlab_convert_charmed_attack_behavior(p_attack_behavior, _foxlab_get_charm_material())
 
-func register_additional_projectile(p_additional_projectile: EnemyProjectile) -> void:
+func register_additional_projectile(p_additional_projectile) -> void:
 	.register_additional_projectile(p_additional_projectile)
 	if not _is_charmed or p_additional_projectile == null or not is_instance_valid(p_additional_projectile):
 		return
@@ -224,7 +224,7 @@ func register_additional_projectile(p_additional_projectile: EnemyProjectile) ->
 	if charm_material != null:
 		p_additional_projectile.set_sprite_material(charm_material)
 
-func take_damage(value: int, args: TakeDamageArgs) -> Array:
+func take_damage(value: int, args) -> Array:
 	if _is_charmed:
 		return [0, 0, false]
 	var dmg_taken: Array = .take_damage(value, args)

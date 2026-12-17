@@ -50,7 +50,7 @@ func update_highlight(_value: bool = true):
 		not RunData.get_player_effect(Utils.foxlab_gain_scapegoat_no_hurt_hash, player_index).empty():
 		call_deferred("_foxlab_update_coop_hightlight")
 
-func take_damage(value: int, args: TakeDamageArgs) -> Array:
+func take_damage(value: int, args) -> Array:
 	var dmg_taken = .take_damage(value, args)
 	if dmg_taken[1] > 0:
 		var material = RunData.get_player_effect(Utils.foxlab_materials_on_scapegoat_hit_hash, player_index)

@@ -32,7 +32,7 @@ func foxlab_clear_merged_char_cache() -> void:
 		_foxlab_merged_char_sources[i] = null
 		_foxlab_merged_chars_dirty[i] = true
 
-func _foxlab_get_merged_character(player_index: int) -> CharacterData:
+func _foxlab_get_merged_character(player_index: int) :
 	var orig: CharacterData = RunData.players_data[player_index].current_character
 	if orig == null:
 		return null
@@ -155,7 +155,7 @@ func get_foxlab_transform_characters() -> Array:
 var foxlab_builder_turret_scatter : Array = [null, null, null, null]
 
 # 玩家第一个建造者的炮塔会居中，其他炮塔除非有group_structure，不然是随机分布的
-func foxlab_get_builder_turret_at_level(new_level: int, player_index: int)-> ItemData:
+func foxlab_get_builder_turret_at_level(new_level: int, player_index: int):
 	if RunData.get_nb_item(Keys.item_builder_turret_n_hash[new_level], player_index) == 0:
 		return get_element(get_items(), Keys.item_builder_turret_n_hash[new_level]) as ItemData
 	if  foxlab_builder_turret_scatter[new_level] == null:
@@ -429,7 +429,7 @@ func get_recycling_value(wave: int, from_value: int, player_index: int, is_weapo
 	return .get_recycling_value(wave, max(1, from_value) as int, player_index, is_weapon, affected_by_items_price_stat)
 
 var foxlab_just_enter_shop = [true, true, true, true]
-func get_player_shop_items(wave: int, player_index: int, args: ItemServiceGetShopItemsArgs) -> Array:
+func get_player_shop_items(wave: int, player_index: int, args) -> Array:
 	if not foxlab_just_enter_shop[player_index]:
 		args.increase_tier += RunData.get_player_effect(Utils.foxlab_increase_tier_on_rerolls_hash, player_index) + \
 							min(1, RunData.get_player_effect(Utils.foxlab_buy_item_increase_tier_current_hash, player_index))
@@ -437,7 +437,7 @@ func get_player_shop_items(wave: int, player_index: int, args: ItemServiceGetSho
 
 var FOXLAB_BANNED_ITEM_NAMES_EARLIER = [Keys.generate_hash("item_foxlab_slow_and_steady_wins"), Keys.generate_hash("item_foxlab_spacetime_anchor")]
 var foxlab_banned_items_earlier = []
-func _get_rand_item_for_wave(wave: int, player_index: int, type: int, args: GetRandItemForWaveArgs):
+func _get_rand_item_for_wave(wave: int, player_index: int, type: int, args):
 	if wave < 13 and type == TierData.ITEMS:
 		if foxlab_banned_items_earlier.empty():
 			for item_name in FOXLAB_BANNED_ITEM_NAMES_EARLIER:
@@ -514,7 +514,7 @@ func _ready() -> void :
 	call_deferred("_foxlab_init_enemies")
 	call_deferred("foxlab_ensure_enemy_registry")
 
-func get_disabled_required_update(character: CharacterData) -> UpdateData:
+func get_disabled_required_update(character) :
 	if "foxlab_required_item_set" in character:
 		for item_set_id in character.foxlab_required_item_set:
 			if not ProgressData.has_item_set(item_set_id):

@@ -40,7 +40,7 @@ func _foxlab_hide_exclusive_inventory() -> void:
 
 ######## 扩展 ######
 
-func _focus(_button: UpdateEntryButton) -> void:
+func _focus(_button) -> void:
 	var update = _button._get_update()
 	if update.id != FOXLAB_ITEM_SET_ID:
 		._focus(_button)

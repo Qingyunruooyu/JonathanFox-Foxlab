@@ -247,7 +247,7 @@ func _foxlab_spawn_entity_birth_for_fox_copy(
 	request.player_index = player_index
 	entity_birth.start(request)
 
-func _on_foxlab_fox_entity_birth_timeout(birth: EntityBirth, targetable: bool, is_jellyshield: bool):
+func _on_foxlab_fox_entity_birth_timeout(birth, targetable: bool, is_jellyshield: bool):
 	if _cleaning_up:
 		return
 	_entity_spawner._spawn_entity_args._init(birth.global_position, -1 if is_jellyshield else birth.request.type)
@@ -335,7 +335,7 @@ func foxlab_enemy_priority_queue_ready():
 			break
 
 func _on_enemy_took_damage_foxlab(enemy, value: int, _knockback_direction: Vector2, _is_crit: bool, _is_dodge: bool,\
-		 _is_protected: bool, _armor_did_something: bool, args: TakeDamageArgs, _hit_type: int, _is_one_shot: bool) -> void :
+		 _is_protected: bool, _armor_did_something: bool, args, _hit_type: int, _is_one_shot: bool) -> void :
 	enemy._die_args_unit.from = Utils.foxlab_resolve_explosion_source(args.from)
 
 	if args.from_player_index < 0 or args.from_player_index >= RunData.get_player_count():
@@ -355,12 +355,12 @@ func _on_enemy_took_damage_foxlab(enemy, value: int, _knockback_direction: Vecto
 	foxlab_process_immed_burn(enemy, value, args)
 
 func _on_neutral_took_damage_foxlab(neutral, _value: int, _knockback_direction: Vector2, _is_crit: bool, _is_dodge: bool, \
-	_is_protected: bool, _armor_did_something: bool, args: TakeDamageArgs, _hit_type: int, _is_one_shot: bool) -> void :
+	_is_protected: bool, _armor_did_something: bool, args, _hit_type: int, _is_one_shot: bool) -> void :
 	if args.from_player_index >= 0 and args.from_player_index < RunData.get_player_count():
 		neutral._die_args_unit.from = Utils.foxlab_resolve_explosion_source(args.from)
 		neutral._die_args_unit.killed_by_player_index = args.from_player_index
 
-func foxlab_process_landmine_on_death(enemy, args: TakeDamageArgs):
+func foxlab_process_landmine_on_death(enemy, args):
 	for _i in range(WeaponService.foxlab_spawn_landmines_on_enemy_death_count(args.hitbox, args.is_burning, args.from_player_index)):
 		var pos = _entity_spawner.get_spawn_pos_in_area(enemy.global_position, 200)
 		var queue = _entity_spawner.queues_to_spawn_structures[args.from_player_index]
@@ -368,7 +368,7 @@ func foxlab_process_landmine_on_death(enemy, args: TakeDamageArgs):
 		request.data = landmines_effect
 		queue.push_back(request)
 
-func foxlab_process_struct_crit_kill(is_crit: bool, args: TakeDamageArgs):
+func foxlab_process_struct_crit_kill(is_crit: bool, args):
 	if is_crit and Utils.foxlab_resolve_explosion_source(args.hitbox.from) is Structure:
 		if foxlab_struct_crit_cd_timers[args.from_player_index] == null:
 			var timer = Timer.new()
@@ -381,7 +381,7 @@ func foxlab_process_struct_crit_kill(is_crit: bool, args: TakeDamageArgs):
 			for effect in RunData.get_player_effect(Utils.foxlab_temp_stats_on_structure_crit_hash, args.from_player_index):
 				TempStats.add_stat(effect[0], effect[1], args.from_player_index)
 
-func foxlab_process_enemy_mutate(enemy, args: TakeDamageArgs):
+func foxlab_process_enemy_mutate(enemy, args):
 	var chance = foxlab_mutate_chance[args.from_player_index] / 100.0
 	if is_instance_valid(args.hitbox):
 		var foxlab_damage_source = Utils.foxlab_resolve_explosion_source(args.hitbox.from)
@@ -418,7 +418,7 @@ func foxlab_process_enemy_mutate(enemy, args: TakeDamageArgs):
 				RunData.add_stat(stat, value, args.from_player_index)
 				RunData.add_tracked_value(args.from_player_index, Utils.character_foxlab_refactor_hash, abs(value), add_mod)
 
-func foxlab_process_immed_burn(enemy, value: int, args: TakeDamageArgs):
+func foxlab_process_immed_burn(enemy, value: int, args):
 	# 有hitbox（一定是非燃烧伤害）或者没有hitbox且没有燃烧（象宝宝之类）
 	if (args.hitbox or not args.is_burning) and RunData.get_player_effect_bool(Utils.foxlab_instant_burn_hash, args.from_player_index) and\
 		enemy._burning and (value >= enemy._burning.damage or Utils.get_chance_success(value / (enemy._burning.damage as float))):
@@ -429,7 +429,7 @@ func foxlab_process_immed_burn(enemy, value: int, args: TakeDamageArgs):
 		var health_after = enemy.current_stats.health
 		RunData.add_tracked_value(args.from_player_index, Utils.character_foxlab_nyuba_hash, health_before - health_after)
 
-func foxlab_process_explode_on_burn(enemy, args: TakeDamageArgs):
+func foxlab_process_explode_on_burn(enemy, args):
 	# 不是燃烧或烧完了
 	if (args.hitbox or not args.is_burning) or enemy._burning == null:
 		return
@@ -573,7 +573,7 @@ func _on_foxlab_gear_recovered(item_data: Resource, player_index: int) -> void:
 		_on_foxlab_item_added(item_data, 1, player_index)
 
 #中途添加武器相关（佛手）
-func _on_foxlab_weapon_added(new_weapon: WeaponData, player_index: int):
+func _on_foxlab_weapon_added(new_weapon, player_index: int):
 	var player = _players[player_index]
 	if player.dead or player.cleaning_up:
 		return
@@ -769,7 +769,7 @@ func _on_foxlab_turret_Range_body_exited(body: Node, turret: Node) -> void :
 	body.disconnect("died", self, "_on_foxlab_turret_target_died")
 	call_deferred("_foxlab_remove_turret_outline", turret)
 
-func _on_foxlab_turret_target_died(_target: Node, _args: Entity.DieArgs, turret: Node) -> void :
+func _on_foxlab_turret_target_died(_target: Node, _args, turret: Node) -> void :
 	call_deferred("_foxlab_remove_turret_outline", turret)
 
 func _foxlab_remove_turret_outline(turret: Node) -> void:
@@ -1074,7 +1074,7 @@ func _on_HalfWaveTimer_timeout() -> void :
 
 	EntityService.reset_cache()
 
-func _on_enemy_died(enemy, args: Entity.DieArgs) -> void :
+func _on_enemy_died(enemy, args) -> void :
 	._on_enemy_died(enemy, args)
 	if args.cleaning_up or _cleaning_up:
 		return
@@ -1201,7 +1201,7 @@ func _on_EntitySpawner_structure_respawned(structure):
 	._on_EntitySpawner_structure_respawned(structure)
 	RunData.foxlab_current_living_structures += 1
 
-func on_upgrade_selected(upgrade_data: UpgradeData, upgrade) -> void :
+func on_upgrade_selected(upgrade_data, upgrade) -> void :
 	if upgrade_data.has_meta("foxlab_item"):
 		RunData.foxlab_add_item_triggering_stat_gain_effects(upgrade_data.get_meta("foxlab_item"), upgrade.player_index)
 	else:
@@ -1255,7 +1255,7 @@ func on_stats_updated(player_index: int) -> void :
 	_foxlab_explode_on_burn_stats[player_index] = null
 
 # 扩展 entity_birth.gd 兼容性不好（The BOSS rush）
-func add_birth(instance: EntityBirth) -> void :
+func add_birth(instance) -> void :
 	.add_birth(instance)
 	instance.connect("body_entered", self, "_foxlab_on_EntityBirth_body_entered", [instance])
 	instance.connect("birth_timeout", self, "foxlab_on_entity_birth_timeout")
@@ -1278,7 +1278,7 @@ func _ready():
 	foxlab_extra_hit_ready()
 	foxlab_enemy_priority_queue_ready()
 
-func _on_neutral_died(neutral, args: Entity.DieArgs) -> void :
+func _on_neutral_died(neutral, args) -> void :
 	._on_neutral_died(neutral, args)
 	if args.cleaning_up or _cleaning_up:
 		return

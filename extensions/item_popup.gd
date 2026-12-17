@@ -30,7 +30,7 @@ func foxlab_rebuild_focus_chain():
 		b.focus_neighbour_top = b.get_path_to(buttons[i - 1]) if i > 0 else NodePath(".")
 		b.focus_neighbour_bottom = b.get_path_to(buttons[i + 1]) if i < buttons.size() - 1 else NodePath(".")
 
-func foxlab_has_const_extra_effect_upgrade(item_data: WeaponData) -> bool:
+func foxlab_has_const_extra_effect_upgrade(item_data) -> bool:
 	var nb_duplicate = 0
 	var has_extra_effect = false
 	for weapon in RunData.get_player_weapons_ref(player_index):

@@ -269,9 +269,6 @@ static func init_stats(all_null_values: bool = false)->Dictionary:
 static func init_effects()->Dictionary:
 	if (not Utils == null) :
 		var vanilla_effects = .init_effects()
-		for gain_stat in Utils.foxlab_primary_stat_gain_map:
-			if not gain_stat in vanilla_effects:
-				vanilla_effects[gain_stat] = 0
 		var new_effects= {
 			Utils.foxlab_recover_lost_item_hash: 0,
 			Utils.foxlab_hit_damage_against_empowered_enemies_hash: [],

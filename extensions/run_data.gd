@@ -183,6 +183,8 @@ func foxlab_forget_item(player_index: int):
 		var effects = RunData.get_player_effects(player_index)
 		var previous_loot_next_wave = effects[Keys.extra_loot_aliens_next_wave_hash]
 		var previous_hp_next_wave = effects[Keys.hp_start_next_wave_hash]
+		var previous_elite_next_wave_hash = Keys.generate_hash("fantasy_extra_elites_next_wave")
+		var previous_elite_next_wave = effects.get(previous_elite_next_wave_hash, null)
 		for item in foxlab_remembered_items[player_index]:
 			if item in players_data[player_index].items:
 				# Utils.foxlab_log("item num: %d/%d" % [ get_nb_item(item.my_id_hash, player_index), players_data[player_index].items.size() ])
@@ -196,6 +198,8 @@ func foxlab_forget_item(player_index: int):
 		# 数组型由于不存在那个key了，所以回收的时候无事发生
 		effects[Keys.extra_loot_aliens_next_wave_hash] = previous_loot_next_wave
 		effects[Keys.hp_start_next_wave_hash] =  previous_hp_next_wave
+		if previous_elite_next_wave != null:
+			effects[previous_elite_next_wave_hash] = previous_elite_next_wave
 
 	if not foxlab_remembered_weapons[player_index].empty():
 		for weapon in get_player_weapons_ref(player_index):

@@ -328,10 +328,10 @@ func foxlab_enemy_priority_queue_ready():
 			foxlab_enemy_hp_priority_queue = FoxLabPriorityQueue.new()
 			foxlab_enemy_dmg_priority_queue = FoxLabPriorityQueue.new()
 			_foxlab_bullet_color_gradient = Gradient.new()
-			var offsets = [0, 0.4, 0.7, 0.9, 0.98]
+			var offsets = [0, 0.4, 0.7, 0.9, 1]
 			var colors = [Color("#EAE5E3"), Color("#A9BE7B"), Color("#F18f60"), Color("#CB523E"), Color("#822327")]
-			for p in offsets.size():
-				_foxlab_bullet_color_gradient.add_point(offsets[p], colors[p])
+			_foxlab_bullet_color_gradient.offsets = PoolRealArray(offsets)
+			_foxlab_bullet_color_gradient.colors = PoolColorArray(colors)
 			break
 
 func _on_enemy_took_damage_foxlab(enemy, value: int, _knockback_direction: Vector2, _is_crit: bool, _is_dodge: bool,\
@@ -846,7 +846,7 @@ func foxlab_on_enemy_type_change(delta: int, enemy: Node2D):
 			_foxlab_proj_on_death_stat_caches[player_index] = stats
 
 		# hp ratio 在0到1范围内， 且enemy_max_hp越大，比例越大， 子弹颜色越高级
-		var hp_ratio = 1 - times_player_max_hp / enemy_max_hp
+		var hp_ratio = 1.0 if times_player_max_hp <= 0.0 else clamp(log(enemy_max_hp / times_player_max_hp) / log(128.0), 0.0, 1.0)
 		var pos = player.global_position
 		if stats.shooting_sounds.size() > 0:
 			SoundManager2D.play(Utils.get_rand_element(stats.shooting_sounds), pos, stats.sound_db_mod, 0.2)

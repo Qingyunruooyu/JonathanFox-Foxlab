@@ -116,10 +116,14 @@ func foxlab_remember_item(item, player_index: int):
 				foxlab_remembered_weapons[player_index].push_back(weapon)
 				break
 	else:
-		foxlab_remembered_items[player_index].push_back(item as ItemData)
-		# Utils.foxlab_log("before add item, item num: %d/%d" % [get_nb_item(item.my_id_hash, player_index), players_data[player_index].items.size() ])
 		foxlab_add_item_triggering_stat_gain_effects(item, player_index)
-		# Utils.foxlab_log("after add item, item num: %d/%d" % [get_nb_item(item.my_id_hash, player_index), players_data[player_index].items.size() ])
+		if item.my_id_hash == Keys.item_hungry_hungry_dinosaur_hash:
+			var added_items = players_data[player_index].items
+			for i in range(added_items.size() - 1, -1, -1):
+				if added_items[i].my_id_hash == item.my_id_hash:
+					item = added_items[i]
+					break
+		foxlab_remembered_items[player_index].push_back(item as ItemData)
 
 func foxlab_modify_weapon(player_index: int):
 	if foxlab_remembered_weapons[player_index].empty():
@@ -130,16 +134,28 @@ func foxlab_modify_weapon(player_index: int):
 	begin_effect.custom_key = "foxlab_remembered_effect_begin"
 	begin_effect.custom_key_hash = Utils.foxlab_remembered_effect_begin_hash
 	begin_effect.text_key = "foxlab_effect_remembered_weapon"
+	var useless: Array = []
+	for _i in foxlab_remembered_weapons[player_index].size():
+		useless.append(true)
 	for weapon in get_player_weapons_ref(player_index):
 		if weapon == players_data[player_index].selected_weapon:
 			players_data[player_index].selected_weapon = players_data[player_index].selected_weapon.duplicate()
-		weapon.effects.append(begin_effect)
-		for weapon_for_effect in foxlab_remembered_weapons[player_index]:
-			var new_effects:Array = foxlab_get_effects_from_another_weapon(weapon, weapon_for_effect, false)
+		var marker_appended: bool = false
+		for i in foxlab_remembered_weapons[player_index].size():
+			var new_effects:Array = foxlab_get_effects_from_another_weapon(weapon, foxlab_remembered_weapons[player_index][i], false)
+			if new_effects.empty():
+				continue
 			Utils.reset_stat_cache(player_index)
 			for effect in new_effects:
 				effect.apply(player_index)
+			if not marker_appended:
+				weapon.effects.append(begin_effect)
+				marker_appended = true
 			weapon.effects.append_array(new_effects)
+			useless[i] = false
+	for i in range(useless.size() - 1, -1, -1):
+		if useless[i]:
+			foxlab_remembered_weapons[player_index].remove(i)
 	LinkedStats.reset_player(player_index)
 
 func foxlab_update_remembered_item(player_index: int):
@@ -178,13 +194,22 @@ func foxlab_forget_a_weapon(weapon, player_index):
 	for effect in foxlab_pop_remembered_segment(weapon):
 		effect.unapply(player_index)
 
+var FOXLAB_FORGET_PRESERVED_NEXT_WAVE_KEYS = {
+	Keys.extra_loot_aliens_next_wave_hash: true,
+	Keys.hp_start_next_wave_hash: true,
+	Keys.stats_next_wave_hash: true,
+	Keys.extra_enemies_next_wave_hash: true,
+	Keys.generate_hash("fantasy_extra_elites_next_wave"): true,
+}
+
 func foxlab_forget_item(player_index: int):
+	var effects = RunData.get_player_effects(player_index)
+	var preserved: Dictionary = {}
+	for key_hash in FOXLAB_FORGET_PRESERVED_NEXT_WAVE_KEYS:
+		if effects.has(key_hash):
+			var value = effects[key_hash]
+			preserved[key_hash] = value.duplicate(true) if value is Array else value
 	if not foxlab_remembered_items[player_index].empty():
-		var effects = RunData.get_player_effects(player_index)
-		var previous_loot_next_wave = effects[Keys.extra_loot_aliens_next_wave_hash]
-		var previous_hp_next_wave = effects[Keys.hp_start_next_wave_hash]
-		var previous_elite_next_wave_hash = Keys.generate_hash("fantasy_extra_elites_next_wave")
-		var previous_elite_next_wave = effects.get(previous_elite_next_wave_hash, null)
 		for item in foxlab_remembered_items[player_index]:
 			if item in players_data[player_index].items:
 				# Utils.foxlab_log("item num: %d/%d" % [ get_nb_item(item.my_id_hash, player_index), players_data[player_index].items.size() ])
@@ -194,12 +219,6 @@ func foxlab_forget_item(player_index: int):
 		if not ProgressData.settings.no_item_appearance:
 			add_item_displayed(players_data[player_index].current_character, player_index)
 		foxlab_remembered_items[player_index].clear()
-		# 数字型临时属性，回收的时候会让属性减少，实际上在出发的时候就被Main清空了
-		# 数组型由于不存在那个key了，所以回收的时候无事发生
-		effects[Keys.extra_loot_aliens_next_wave_hash] = previous_loot_next_wave
-		effects[Keys.hp_start_next_wave_hash] =  previous_hp_next_wave
-		if previous_elite_next_wave != null:
-			effects[previous_elite_next_wave_hash] = previous_elite_next_wave
 
 	if not foxlab_remembered_weapons[player_index].empty():
 		for weapon in get_player_weapons_ref(player_index):
@@ -211,6 +230,9 @@ func foxlab_forget_item(player_index: int):
 		for weapon in foxlab_broken_remembered_weapons[player_index]:
 			foxlab_pop_remembered_segment(weapon)
 		foxlab_broken_remembered_weapons[player_index].clear()
+
+	for key_hash in preserved:
+		effects[key_hash] = preserved[key_hash]
 
 func foxlab_adjust_weapon_effect(effect, weapon):
 	if effect is WeaponStackEffect: # stick
@@ -305,6 +327,25 @@ func foxlab_is_wave_started() -> bool:
 
 # 这个调用是为了避免原版remove_item，unapply和erase实际上不是同一个对象的问题
 func foxlab_remove_item_by_index(index: int, player_index: int, apply_replacement: bool = true) -> void :
+	var removed_items = players_data[player_index].items
+	var removed_item = removed_items[index]
+	if removed_item.my_id_hash == Keys.item_hungry_hungry_dinosaur_hash:
+		var dino_rank = 0
+		for i in range(index):
+			if removed_items[i].my_id_hash == removed_item.my_id_hash:
+				dino_rank += 1
+		var dino_pets = get_player_effect(Keys.stat_pets_hash, player_index)
+		var pet_rank = 0
+		for i in dino_pets.size():
+			var pet = dino_pets[i]
+			if not "fruits_eaten" in pet or pet.added_by_mutation:
+				continue
+			if pet_rank == dino_rank:
+				if i > 0:
+					dino_pets.remove(i)
+					dino_pets.push_front(pet)
+				break
+			pet_rank += 1
 	var item = players_data[player_index].items.pop_at(index)
 	_update_item_caches(item, player_index)
 	unapply_item_effects(item, player_index)
@@ -318,8 +359,8 @@ func foxlab_remove_item_by_index(index: int, player_index: int, apply_replacemen
 # item_data必须是已经在get_player_items_ref里的对象，这里为什么重写函数：
 # 从存档反序列化恢复的游戏，如果初始物品相同且有构筑物等append(self)的效果，需要找到第一个相同的，才不会错位（例如炼丹师+陷阱大师的地雷）
 # 这是由于RunData.remove_item写得有问题，里面erase的item和unapply_item_effect的item可能不是同一个，只是序列化之后的结果相同
-# 同理，RunData.remove_weapon也有这个问题，erase的weapon和unapply_item_effect的weapon不一样
-# 比如只装备6个白扳手，存档退出游戏，然后重进游戏，乱序卖掉其中几个，回到主菜单再回到商店，卖掉所有的，很有可能进游戏之后还有炮塔
+# 同理，RunData.remove_weapon旧版也有这个问题，erase的weapon和unapply_item_effect的weapon不一样（比如只装备6个白扳手，乱序卖光后仍残留炮塔即典型症状）
+# 不过1.2.0.8已修复：remove_weapon改为按实例全等匹配，erase与after_weapon_removed/unapply作用同一实例，未命中时直接返回0、不再调after_weapon_removed
 func foxlab_remove_item_from_end(item_data, player_index: int, apply_replacement: bool = true) -> void:
 	var items = get_player_items_ref(player_index)
 	for i in range(items.size() - 1, -1, -1):

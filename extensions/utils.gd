@@ -716,11 +716,11 @@ func foxlab_has_projectiles_on_hit(weapon) -> bool:
 func foxlab_is_useless_weapon_effect(effect, weapon, has_projectiles_on_hit = null) -> bool:
 	if foxlab_is_weapon_bound_effect(effect):
 		return true
-	if weapon.type != WeaponData.Type.MELEE:
-		return false
-	if effect.key_hash == Keys.modify_every_x_projectile_hash:
+	var is_melee = weapon.type == WeaponData.Type.MELEE
+	var is_boomerang = weapon.weapon_id_hash == Keys.weapon_boomerang_hash
+	if is_melee and effect.key_hash == Keys.modify_every_x_projectile_hash:
 		return true
-	if effect.key_hash == Keys.bounce_on_crit_hash or effect.key_hash == Keys.pierce_on_crit_hash:
+	if (is_melee or is_boomerang) and (effect.key_hash == Keys.bounce_on_crit_hash or effect.key_hash == Keys.pierce_on_crit_hash):
 		if has_projectiles_on_hit == null:
 			has_projectiles_on_hit = foxlab_has_projectiles_on_hit(weapon)
 		return not has_projectiles_on_hit
@@ -729,7 +729,7 @@ func foxlab_is_useless_weapon_effect(effect, weapon, has_projectiles_on_hit = nu
 func foxlab_has_useful_weapon_effect(effects: Array, weapon) -> bool:
 	if effects.empty():
 		return false
-	var has_projectiles_on_hit = weapon.type == WeaponData.Type.MELEE and foxlab_has_projectiles_on_hit(weapon)
+	var has_projectiles_on_hit = (weapon.type == WeaponData.Type.MELEE or weapon.weapon_id_hash == Keys.weapon_boomerang_hash) and foxlab_has_projectiles_on_hit(weapon)
 	for effect in effects:
 		if not foxlab_is_useless_weapon_effect(effect, weapon, has_projectiles_on_hit):
 			return true

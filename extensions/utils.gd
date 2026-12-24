@@ -143,6 +143,7 @@ var foxlab_const_effect_begin_hash: int = Keys.generate_hash("foxlab_const_effec
 var foxlab_const_effect_end_hash: int = Keys.generate_hash("foxlab_const_effect_end")
 # remembered weapon effects that will be forgotten at wave end
 var foxlab_remembered_effect_begin_hash: int = Keys.generate_hash("foxlab_remembered_effect_begin")
+var foxlab_remembered_effect_end_hash: int = Keys.generate_hash("foxlab_remembered_effect_end")
 
 # items
 var character_foxlab_alchemist_hash: int = Keys.generate_hash("character_foxlab_alchemist")

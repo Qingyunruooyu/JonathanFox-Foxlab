@@ -6,6 +6,7 @@ var foxlab_remembered_weapons = [ [], [], [], [] ]
 var foxlab_broken_remembered_weapons = [ [], [], [], [] ]
 var foxlab_shop_items = [ [], [], [], [] ]
 var _foxlab_forgetting = false
+var _foxlab_pending_memory_markers = []
 
 #鬼差相关
 var foxlab_is_midnight = [false, false, false, false]
@@ -134,6 +135,11 @@ func foxlab_modify_weapon(player_index: int):
 	begin_effect.custom_key = "foxlab_remembered_effect_begin"
 	begin_effect.custom_key_hash = Utils.foxlab_remembered_effect_begin_hash
 	begin_effect.text_key = "foxlab_effect_remembered_weapon"
+	begin_effect.value = current_wave
+	var end_effect = NullEffect.new()
+	end_effect.text_key = "[EMPTY]"
+	end_effect.custom_key = "foxlab_remembered_effect_end"
+	end_effect.custom_key_hash = Utils.foxlab_remembered_effect_end_hash
 	var useless: Array = []
 	for _i in foxlab_remembered_weapons[player_index].size():
 		useless.append(true)
@@ -153,6 +159,10 @@ func foxlab_modify_weapon(player_index: int):
 				marker_appended = true
 			weapon.effects.append_array(new_effects)
 			useless[i] = false
+		if marker_appended:
+			weapon.effects.append(end_effect)
+	if false in useless:
+		_foxlab_pending_memory_markers.append(begin_effect)
 	for i in range(useless.size() - 1, -1, -1):
 		if useless[i]:
 			foxlab_remembered_weapons[player_index].remove(i)
@@ -181,12 +191,18 @@ func foxlab_forget_item_entry(player_index:int):
 func foxlab_pop_remembered_segment(weapon) -> Array:
 	var popped = []
 	var effects: Array = weapon.effects
-	# 倒着找，只找最后一次记忆的效果段 （孟婆记忆面具，面具换掉孟婆从而保留的效果，不会失去）
-	for i in range(effects.size(), 0, -1):
-		if effects[i - 1].custom_key_hash == Utils.foxlab_remembered_effect_begin_hash:
-			while effects.size() >= i:
-				popped.append(effects.pop_back())
-			break
+	var segments = []
+	var begin_index = -1
+	for i in effects.size():
+		var effect = effects[i]
+		if effect.custom_key_hash == Utils.foxlab_remembered_effect_begin_hash:
+			begin_index = i if effect.value == current_wave else -1
+		elif effect.custom_key_hash == Utils.foxlab_remembered_effect_end_hash and begin_index != -1:
+			segments.append([begin_index, i])
+			begin_index = -1
+	for s in range(segments.size() - 1, -1, -1):
+		for j in range(segments[s][1], segments[s][0] - 1, -1):
+			popped.append(effects.pop_at(j))
 	return popped
 
 func foxlab_forget_a_weapon(weapon, player_index):
@@ -578,6 +594,9 @@ func on_wave_end() -> void :
 			foxlab_push_recovered_marker(player_index)
 
 func on_wave_start(timer) -> void :
+	for marker in _foxlab_pending_memory_markers:
+		marker.value = current_wave
+	_foxlab_pending_memory_markers.clear()
 	for player_index in get_player_count():
 		get_player_effects(player_index)[Utils.foxlab_recovered_items_this_wave_hash] = []
 	.on_wave_start(timer)
@@ -672,6 +691,7 @@ func get_scaling_bonus(value: int, stat_scaled: String, nb_stat_scaled: int, per
 	return .get_scaling_bonus(value, stat_scaled, nb_stat_scaled, perm_stats_only, player_index)
 
 func reset(restart: bool = false) -> void :
+	_foxlab_pending_memory_markers.clear()
 	# 佛手、面具的幸运、护甲等属性重置
 	if restart:
 		current_wave = DebugService.starting_wave
@@ -687,6 +707,7 @@ func reset(restart: bool = false) -> void :
 	.reset(restart)
 
 func resume_from_state(state: Dictionary) -> void :
+	_foxlab_pending_memory_markers.clear()
 	_foxlab_forgetting = false
 	.resume_from_state(state)
 	# 读档不走apply_item_effects，按恢复后的items重建次要角色限制登记

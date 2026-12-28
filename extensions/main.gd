@@ -781,9 +781,11 @@ func _on_foxlab_structure_died(_structure, _die_args) -> void:
 
 func _on_foxlab_EndWaveTimer_timeout() -> void :
 	if not _is_wave_failed:
+		var upgrades_ui = _coop_upgrades_ui if RunData.is_coop_run else _upgrades_ui
 		for player_index in range(RunData.get_player_count()):
 			if RunData.get_player_effect_bool(Utils.foxlab_remember_shop_items_hash, player_index):
 				RunData.foxlab_forget_item(player_index)
+				upgrades_ui._update_player_stats(player_index)
 
 func foxlab_modify_loong_rider_projectile(projectile: Node2D, bonus_bounce: int, ratio: float, enemy: Node2D, player_index: int):
 	if not is_instance_valid(projectile):

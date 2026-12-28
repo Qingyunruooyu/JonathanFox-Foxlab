@@ -38,10 +38,12 @@ export(Array, Translation) var translations = []
 export (Dictionary) var weapon_characters = {}
 
 func modify_characters():
-	for tag in extra_banned_item.keys():
-		for character in ItemService.characters:
+	for character in ItemService.characters:
+		for tag in extra_banned_item:
 			if tag in character.wanted_tags:
 				ProgressData._append_without_duplicates(character.banned_items, extra_banned_item[tag])
+		if character.my_id == "character_vampire":
+			character.banned_items.erase("item_foxlab_omnic_crisis")
 
 	for weapon_id in weapon_characters:
 		var weapon = ItemService.get_element_safe(ItemService.weapons, weapon_id)

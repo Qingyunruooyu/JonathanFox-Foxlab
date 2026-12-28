@@ -171,6 +171,13 @@ func meca_item(item_data, player_index: int, do_not_add_effect: bool = false):
 	return result
 
 
+func _boost_evolved_structure_effect(effect, base_effect, power: int):
+	var boosted = ._boost_evolved_structure_effect(effect, base_effect, power)
+	if boosted != effect and boosted != base_effect and boosted is StructureEffect and not boosted.is_cursed:
+		boosted.curse_factor = Utils.FOXLAB_MECA_STRUCTURE_CURSE_MARKER
+	return boosted
+
+
 func can_effect_be_copied_by_mutation(effect, player_index: int = -1) -> bool:
 	_foxlab_init_mutation_rules()
 	if FOXLAB_MUTATION_COPY_BLACKLIST_IDS.has(effect.get_id()):

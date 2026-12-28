@@ -52,6 +52,7 @@ const EXTENSION_SCRIPTS = [
 
 const READY_EXTENSION_SCRIPTS = [
 	"menu_item_sets.gd",
+	"stats_manager.gd",
 ]
 
 var ModsConfigInterface = null

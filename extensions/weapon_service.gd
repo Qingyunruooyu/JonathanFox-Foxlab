@@ -106,7 +106,7 @@ func foxlab_add_weapon_class_explode_stats(from_stats, player_index: int, args) 
 	var explode_sets = RunData.get_player_effect(Utils.foxlab_weapon_class_explode_hash, player_index)
 	if explode_sets.empty():
 		return args
-	# 武器实际的效果在player.gd里面添加了
+	# 武器实际的效果在weapon.gd里面添加了
 	for effect in args.effects:
 		if effect.custom_key_hash == Utils.foxlab_weapon_class_explode_hash:
 			return args

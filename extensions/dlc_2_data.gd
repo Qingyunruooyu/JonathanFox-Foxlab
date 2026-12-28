@@ -118,6 +118,7 @@ func _foxlab_init_mutation_rules() -> void:
 	mutation_cumulative_explosion_keys.append(Utils.foxlab_explode_on_burn_hash)
 	mutation_saturating_chance_keys.append_array([
 		Utils.foxlab_upgrade_locked_item_on_reroll_hash,
+		Utils.foxlab_mutate_alive_enemy,
 		Keys.accuracy_hash,
 	])
 	mutation_saturating_chance_custom_keys.append(Utils.foxlab_landmines_on_death_chance_hash)

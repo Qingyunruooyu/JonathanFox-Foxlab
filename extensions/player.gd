@@ -1,7 +1,5 @@
 extends "res://entities/units/player/player.gd"
 
-var foxlab_burning_particle = load("res://particles/burning/torch_burning_particles.tscn")
-var foxlab_scepter_particle = load("res://particles/ghost_scepter_particles.tscn")
 var foxlab_transparent_texture = preload("res://mods-unpacked/JonathanFox-FoxLab/contents/enemy_icons/transparent_icon.png")
 var _foxlab_curse_particle =load("res://particles/curse/curse_enemy_particles.tscn")
 var _foxlab_curse_particle_instance = null
@@ -324,32 +322,6 @@ func foxlab_process_lost_hp() -> void :
 				_attract_nearby_consumables()
 		emit_signal("health_updated", self, current_stats.health, max_stats.health)
 
-func foxlab_add_weapon_particle(cur_weapon):
-	if not cur_weapon.muzzle.get_children().empty():
-		return
-
-	for effect in cur_weapon.effects:
-		if effect is BurningEffect:
-			var instance = foxlab_burning_particle.instance()
-			cur_weapon.muzzle.add_child(instance)
-			return
-
-	for effect in cur_weapon.effects:
-		if effect.custom_key_hash == Utils.foxlab_remembered_effect_begin_hash:
-			var instance = foxlab_scepter_particle.instance()
-			cur_weapon.muzzle.add_child(instance)
-			return
-
-
-func foxlab_weapon_class_explode(cur_weapon, weapon_data):
-	for set_id in RunData.get_player_effect(Utils.foxlab_weapon_class_explode_hash, player_index):
-		for set in cur_weapon.weapon_sets:
-			if set.my_id_hash == set_id:
-				if weapon_data.type == WeaponType.MELEE:
-					cur_weapon.effects.append(load(WeaponService.FOXLAB_WEAPON_CLASS_EXPLODE_EFFECT_MELEE))
-				else:
-					cur_weapon.effects.append(load(WeaponService.FOXLAB_WEAPON_CLASS_EXPLODE_EFFECT_RANGED))
-
 func foxlab_add_weapon(weapon):
 	if dead or cleaning_up:
 		Utils.foxlab_log("skip adding after cleaning up")
@@ -425,12 +397,6 @@ func die(args = Utils.default_die_args) -> void :
 	# 有玩家阵亡时，原版会重置TempStats，导致玩家属性变化，但敌人属性cache住的，重置也没用
 	# 这里重置敌人cache使其生效。影响孔雀、芹菜茶、围巾等道具
 	EntityService.reset_cache()
-
-func add_weapon(weapon, pos: int) -> void :
-	.add_weapon(weapon, pos)
-	var cur_weapon = current_weapons.back()
-	foxlab_add_weapon_particle(cur_weapon)
-	foxlab_weapon_class_explode(cur_weapon, weapon)
 
 func _clean_up() -> void :
 	._clean_up()

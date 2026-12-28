@@ -338,7 +338,6 @@ translation_keys_needing_operator = {
 "effect_foxlab_uv_lamp": [ 7, 8 ],
 "effect_foxlab_vagabond_fruit_neg": [ 2 ],
 "effect_foxlab_vagabond_fruit_pos": [ 0 ],
-"effect_foxlab_wanted_item_with_starting": [ 0 ],
 "effect_foxlab_weapon_struct_bonus": [ 0 ],
 "effect_start_wave_less_hp": [ 0 ],
 "effect_stat_on_every_step_valid_lowest_two": [ 0 ],
@@ -387,7 +386,6 @@ translation_keys_needing_percent = {
 "effect_foxlab_investor_invest": [ 0 ],
 "effect_foxlab_mask_fail_refund": [ 0 ],
 "effect_foxlab_meca_upgrade_modifications": [ 0 ],
-"effect_foxlab_mom_landmine_crit": [ 2, 3 ],
 "effect_foxlab_mutate_alive_enemy": [ 0 ],
 "effect_foxlab_mutate_alive_enemy_item": [ 0 ],
 "effect_foxlab_one_shot_on_dodge": [ 0 ],
@@ -408,7 +406,6 @@ translation_keys_needing_percent = {
 "effect_foxlab_uv_lamp": [ 6, 7, 8 ],
 "effect_foxlab_vagabond_fruit_neg": [ 2 ],
 "effect_foxlab_vagabond_fruit_pos": [ 0 ],
-"effect_foxlab_wanted_item_with_starting": [ 0 ],
 "effect_stat_on_every_step_valid_lowest_two": [ 0 ]
 }
 enemy_effect_behaviors = [ ExtResource( 193 ), ExtResource( 206 ) ]
